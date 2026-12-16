@@ -11,7 +11,7 @@ public final class Config {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         builder.push("navigator");
         NAVIGATOR_INTEGRATION = builder
-                .comment("Add automated airships to the route search of Create Railways Navigator (0.9.x or 0.10+).",
+                .comment("Add automated airships to the route search of Create Railways Navigator (0.10 or newer).",
                         "Airship stations can then be used as start, destination or transfer point.",
                         "Put an airship station and a train station into the same Navigator station tag to allow transfers between them.")
                 .define("enabled", true);

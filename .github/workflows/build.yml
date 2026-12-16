@@ -35,15 +35,6 @@ jobs:
   # Starts a real server with the Railways Navigator and checks that airships show up in its route search.
   navigator-selftest:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - navigator: '0.9.1'
-            version: hjpv7klQ
-          - navigator: '0.10.1'
-            version: yutkbx5l
-    name: navigator-selftest (${{ matrix.navigator }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -57,11 +48,11 @@ jobs:
           mkdir -p run-selftest
           echo "eula=true" > run-selftest/eula.txt
           printf 'online-mode=false\nlevel-type=minecraft\\:flat\n' > run-selftest/server.properties
-          ./gradlew runSelfTest -Pselftest_crn=${{ matrix.version }} || true
+          ./gradlew runSelfTest -Pselftest_crn=yutkbx5l || true
           cat run-selftest/airshiptimetable-selftest.txt || true
           grep -q '^PASS' run-selftest/airshiptimetable-selftest.txt
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: selftest-log-${{ matrix.navigator }}
+          name: selftest-log
           path: run-selftest/logs/

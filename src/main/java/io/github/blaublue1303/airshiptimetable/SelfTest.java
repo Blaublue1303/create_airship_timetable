@@ -63,9 +63,7 @@ public final class SelfTest {
         if (!ModList.get().isLoaded("createrailwaysnavigator")) {
             return "FAIL Railways Navigator not installed";
         }
-        String[] checks = {
-                "io.github.blaublue1303.airshiptimetable.compat.crn.NavigatorSelfTest",
-                "io.github.blaublue1303.airshiptimetable.compat.crn091.LegacyNavigatorSelfTest"};
+        String[] checks = {"io.github.blaublue1303.airshiptimetable.compat.crn.NavigatorSelfTest"};
         StringBuilder out = new StringBuilder();
         for (String name : checks) {
             try {
