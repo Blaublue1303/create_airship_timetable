@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "io.github.blaublue1303.airshiptimetable.compat.crn091.mixin",
+  "plugin": "io.github.blaublue1303.airshiptimetable.compat.CrnMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "NavigableGraphMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

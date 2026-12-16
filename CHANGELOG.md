@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0] - unreleased
+
+- Made with AI assistance.
+- Optional support for Create Railways Navigator (0.9.x and 0.10+): automated airships show up in the navigator's route search, also combined with trains. Airship and train stations with the same name or in the same Navigator station tag count as one stop for changing.
+- Only exactly predictable times are used for route search; stops with cargo, redstone or time-of-day conditions end a ride.
+- New config `config/airshiptimetable-common.toml`, option `navigator.enabled` (default on).
+
 ## [0.1.0] - unreleased
 
 - First version, made with AI assistance.

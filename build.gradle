@@ -37,6 +37,16 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+// Optional Railways Navigator integrations, compiled against their own Navigator version and packed into the mod jar.
+sourceSets {
+    crn10 {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+    crn091 {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+
 neoForge {
     version = project.neo_version
 
@@ -61,6 +71,8 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.crn10)
+            sourceSet(sourceSets.crn091)
         }
     }
 }
@@ -75,8 +87,13 @@ dependencies {
     // Automated Logistics: compile only. Players install it themselves (it needs Create Aeronautics).
     compileOnly("maven.modrinth:create-aeronautics-automated-logistics:${aal_version}")
     compileOnly("dev.ryanhcode.sable:sable-common-${minecraft_version}:${sable_version}") { transitive = false }
+
     // Create Railways Navigator: optional, compile only. Its internals are used through mixins (no API for this).
-    compileOnly("maven.modrinth:create-railways-navigator:${crn_version}") { transitive = false }
+    // 0.10+ and 0.9.x share package names but differ completely, so each has its own source set and classpath.
+    crn10CompileOnly("maven.modrinth:create-railways-navigator:${crn_version}") { transitive = false }
+    crn10CompileOnly("maven.modrinth:dragonlib:${dragonlib_version}") { transitive = false }
+    crn091CompileOnly("maven.modrinth:create-railways-navigator:${crn_legacy_version}") { transitive = false }
+    crn091CompileOnly("maven.modrinth:dragonlib:${dragonlib_version}") { transitive = false }
 
     testImplementation(platform('org.junit:junit-bom:5.11.3'))
     testImplementation('org.junit.jupiter:junit-jupiter')
@@ -108,6 +125,8 @@ sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
 tasks.named('jar', Jar).configure {
+    from(sourceSets.crn10.output)
+    from(sourceSets.crn091.output)
     def licenseName = "LICENSE_${mod_id}"
     from('LICENSE') {
         rename { licenseName }

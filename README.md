@@ -4,6 +4,7 @@
 
 - **Departure board:** connect a Create Display Link to an *Airship Station*, pick **Airship Departures** and point it at a Flap Display. It works like Create's train station board: name filter with `*`, column sizes, "now", minutes.
 - **Chat:** `/airships` lists every automated airship with its next stops, `/airships at <station>` the next arrivals at a station.
+- **Create Railways Navigator (optional):** airships show up in the route search of the navigator. Works with Navigator 0.9.x and 0.10+. To change between train and airship, give the airship station the same name as the train station or put both into one Navigator station tag. Can be switched off in `config/airshiptimetable-common.toml`.
 
 Made with AI assistance (Claude by Anthropic). Not affiliated with Create, Create Aeronautics or Automated Logistics.
 
@@ -17,6 +18,15 @@ Addon für **Create Aeronautics: Automated Logistics**. Es zeigt, wann eure auto
 
 - **Anzeigetafel:** Einen Display Link an eine *Airship Station* setzen, als Quelle **Luftschiff-Abfahrten** wählen und mit einem Flap Display verbinden. Die Einstellungen sind dieselben wie bei Creates Bahnhofstafel (Namensfilter mit `*`, Spaltenbreiten).
 - **Chat:** `/airships` zeigt alle Luftschiffe mit den nächsten Stationen, `/airships at <Station>` die nächsten Ankünfte an einer Station.
+- **Create Railways Navigator (optional):** Luftschiffe erscheinen in der Routensuche des Navigators (das „Zug-Handy“). Umsteigen zwischen Zug und Luftschiff klappt, wenn die Luftschiff-Station genauso heißt wie der Bahnhof oder beide im selben Navigator-Stations-Tag sind. Abschaltbar in `config/airshiptimetable-common.toml` (`navigator.enabled`).
+
+### Navigator-Einbindung im Detail
+
+- **Navigator 0.10 und neuer:** Jedes Luftschiff wird als Fahrt in den Fahrplan-Index der Routensuche eingetragen. Die Suche findet dann beliebige Kombinationen aus Zug und Luftschiff, mit Umstiegen.
+- **Navigator 0.9.x:** Die Suche kennt dort nur echte Züge. Das Addon ergänzt deshalb nach der Zugsuche: Luftschiff direkt, Zug dann Luftschiff, Luftschiff dann Zug (je ein Umstieg).
+- Nur Zeiten, die sicher berechnet werden können, kommen in die Suche: Eine Station mit Fracht-, Redstone- oder Uhrzeit-Bedingung ist die letzte, an der man noch aussteigen kann.
+- Für Luftschiffe gibt es im Navigator keine Live-Verspätungen; die Zeiten sind die beim Suchen berechneten.
+- Der Navigator hat dafür keine Schnittstelle, das Addon greift per Mixin in seine Interna ein (`src/crn10`, `src/crn091`). Passt eine Navigator-Version nicht, schaltet sich nur die Einbindung mit einer Warnung im Log ab.
 
 ### Wie die Restzeit berechnet wird
 
@@ -28,6 +38,7 @@ Addon für **Create Aeronautics: Automated Logistics**. Es zeigt, wann eure auto
 ### Kompatibilität
 
 - Minecraft 1.21.1, NeoForge ab 21.1.219, Create ab 6.0.0, Automated Logistics ab 0.6.0 (gebaut gegen 0.6.2, die CI prüft zusätzlich 0.7.0).
+- Optional Create Railways Navigator: gebaut gegen 0.9.1 (`1.21.1-beta-0.9.1-C6`) und 0.10.1-beta.
 - Automated Logistics hat keine offizielle Schnittstelle. Alles, was das Addon von dort liest, steht in `aal/AalBridge.java`. Passt eine neue Version nicht mehr, schaltet sich das Addon mit einer Warnung im Log ab, statt den Server abstürzen zu lassen.
 
 ### Bauen

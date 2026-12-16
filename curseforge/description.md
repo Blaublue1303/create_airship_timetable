@@ -7,6 +7,7 @@
 - **Airship Departures board:** put a Create **Display Link** on an *Airship Station*, choose **Airship Departures** as the source and link it to a **Flap Display**. It works like Create's train station board: station name filter with `*`, column sizes, "now", minutes (up to 99).
 - **`/airships`** lists every automated airship with its next stops and arrival times.
 - **`/airships at <station>`** shows the next arrivals at a station.
+- **Create Railways Navigator (optional):** airships show up in the navigator's route search, also combined with trains. Works with Navigator 0.9.x and 0.10+. To change between train and airship, give the airship station the same name as the train station, or put both into one Navigator station tag.
 
 ## How the times are calculated
 
@@ -20,6 +21,7 @@
 - Minecraft 1.21.1, NeoForge
 - Create 6.0 or newer
 - Create Aeronautics: Automated Logistics 0.6.0 or newer (and Create Aeronautics)
+- Optional: Create Railways Navigator 0.9.x or 0.10+
 
 Automated Logistics has no official API. If a future version changes what this addon reads, the timetable switches itself off with a warning in the log instead of crashing your game.
 

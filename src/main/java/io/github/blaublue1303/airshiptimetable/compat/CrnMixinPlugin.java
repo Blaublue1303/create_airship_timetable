@@ -1,4 +1,4 @@
-package io.github.blaublue1303.airshiptimetable.compat.crn;
+package io.github.blaublue1303.airshiptimetable.compat;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,34 +16,35 @@ import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.fml.loading.moddiscovery.ModFileInfo;
 
 /**
- * Applies the Railways Navigator mixins only if the Navigator is installed and has the timetable index of version 0.10
- * or newer. Older versions (0.9.x) work completely differently and are skipped without an error.
+ * Applies the Railways Navigator mixins of one config only if the installed Navigator has the classes they are written
+ * for. Version 0.10+ (timetable index) and 0.9.x (route graph) work completely differently, so each has its own mixin
+ * config; the one that does not fit is skipped without an error.
  */
 public final class CrnMixinPlugin implements IMixinConfigPlugin {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String CRN_MOD_ID = "createrailwaysnavigator";
     private static final String INDEX_CLASS = "de/mrjulsen/crn/core/navigator/index/TimetableIndex.class";
+    private static final String GRAPH_CLASS = "de/mrjulsen/crn/data/navigation/NavigableGraph.class";
 
     private boolean apply;
 
     @Override
     public void onLoad(String mixinPackage) {
-        apply = navigatorSupported();
+        boolean legacy = mixinPackage.contains(".crn091.");
+        apply = navigatorSupported(legacy ? GRAPH_CLASS : INDEX_CLASS, legacy ? "0.9" : "0.10+");
     }
 
-    private static boolean navigatorSupported() {
+    private static boolean navigatorSupported(String markerClass, String versionName) {
         try {
             ModFileInfo file = LoadingModList.get().getModFileById(CRN_MOD_ID);
             if (file == null) {
                 return false;
             }
-            Path index = file.getFile().findResource(INDEX_CLASS);
-            boolean supported = index != null && Files.exists(index);
+            Path marker = file.getFile().findResource(markerClass);
+            boolean supported = marker != null && Files.exists(marker);
             if (supported) {
-                LOGGER.info("Airship Timetable: Create Railways Navigator found, airships are added to its route search");
-            } else {
-                LOGGER.info("Airship Timetable: this Create Railways Navigator version is not supported (0.10 or newer needed), "
-                        + "airships are not added to its route search");
+                LOGGER.info("Airship Timetable: Create Railways Navigator {} found, airships are added to its route search",
+                        versionName);
             }
             return supported;
         } catch (Throwable t) {
