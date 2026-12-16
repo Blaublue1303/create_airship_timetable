@@ -25,6 +25,7 @@ Addon für **Create Aeronautics: Automated Logistics**. Es zeigt, wann eure auto
 - Jedes Luftschiff wird als Fahrt in den Fahrplan-Index der Routensuche eingetragen. Die Suche findet dann beliebige Kombinationen aus Zug und Luftschiff, mit Umstiegen.
 - Navigator 0.9.x wird nicht unterstützt (dort kennt die Suche nur echte Züge); mit 0.9.x bleibt die Einbindung einfach aus.
 - Nur Zeiten, die sicher berechnet werden können, kommen in die Suche: Eine Station mit Fracht-, Redstone- oder Uhrzeit-Bedingung ist die letzte, an der man noch aussteigen kann.
+- Blacklists des Navigators gelten auch hier: Ein Luftschiff, dessen Name auf der Zug-Blacklist steht, fehlt in der Suche; an einer Station auf der Stations-Blacklist kann man nicht ein- oder aussteigen. Luftschiff-Stationen schlägt die Eingabe nicht automatisch vor, den Namen einfach eintippen.
 - Für Luftschiffe gibt es im Navigator keine Live-Verspätungen; die Zeiten sind die beim Suchen berechneten.
 - Der Navigator hat dafür keine Schnittstelle, das Addon greift per Mixin in seine Interna ein (`src/crn10`). Passt eine Navigator-Version nicht, schaltet sich nur die Einbindung mit einer Warnung im Log ab.
 

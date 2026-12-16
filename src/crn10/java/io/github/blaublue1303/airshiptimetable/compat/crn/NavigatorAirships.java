@@ -19,6 +19,7 @@ import de.mrjulsen.crn.core.navigator.index.TripCall;
 import de.mrjulsen.crn.core.navigator.index.TripSection;
 import de.mrjulsen.crn.core.timing.StopTimes;
 import de.mrjulsen.crn.core.util.StationLookup;
+import de.mrjulsen.crn.data.settings.GlobalSettings;
 import de.mrjulsen.crn.data.settings.StationTag;
 
 import io.github.blaublue1303.airshiptimetable.Config;
@@ -86,16 +87,36 @@ public final class NavigatorAirships {
         if (run == null || !run.usable()) {
             return null;
         }
-        List<TimedCall> calls = run.calls();
-        StationRef last = StationRef.of(calls.get(calls.size() - 1).stationName());
-        TripSection section = new TripSection(0, LineRef.NONE, TrainCategoryRef.NONE, last, true);
-        String title = ship.scheduleTitle() == null ? "" : ship.scheduleTitle();
-
-        List<TripCall> tripCalls = new ArrayList<>(calls.size());
-        for (TimedCall call : calls) {
+        // The Navigator's blacklists work by name, so they apply to airships and airship stations too.
+        GlobalSettings settings = GlobalSettings.getInstance();
+        if (settings.isTrainBlacklisted(ship.shipName())) {
+            return null;
+        }
+        List<TimedCall> kept = new ArrayList<>();
+        int boardable = 0;
+        for (int i = 0; i < run.calls().size(); i++) {
+            TimedCall call = run.calls().get(i);
             if (call.stationName() == null || call.stationName().isBlank()) {
                 return null;
             }
+            if (settings.isStationBlacklisted(call.stationName())) {
+                continue; // the ship still flies there, but passengers can't get on or off
+            }
+            kept.add(call);
+            if (i < run.boardable()) {
+                boardable++;
+            }
+        }
+        if (kept.size() < 2 || boardable <= 0) {
+            return null;
+        }
+
+        StationRef last = StationRef.of(kept.get(kept.size() - 1).stationName());
+        TripSection section = new TripSection(0, LineRef.NONE, TrainCategoryRef.NONE, last, true);
+        String title = ship.scheduleTitle() == null ? "" : ship.scheduleTitle();
+
+        List<TripCall> tripCalls = new ArrayList<>(kept.size());
+        for (TimedCall call : kept) {
             StationRef station = StationRef.of(call.stationName());
             long arrival = currentTime + call.arrivalTicks();
             long departure = currentTime + call.departureTicks();
@@ -104,7 +125,7 @@ public final class NavigatorAirships {
         }
         String name = AIRSHIP_PREFIX + ship.shipName();
         return new Trip(ship.transponderId(), ship.transponderId(), name, name, null, run.period(), tripCalls,
-                run.boardable());
+                boardable);
     }
 
     /** Same node rules as the Navigator's own index builder, on copies of the existing index. */
