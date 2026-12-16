@@ -99,8 +99,8 @@ class EtaCalculatorTest {
 
     @Test
     void clockFormat() {
-        assertEquals("0:00", EtaText.clock(0));
-        assertEquals("2:30", EtaText.clock(3000));
-        assertEquals("1:00:05", EtaText.clock(72100));
+        assertEquals("0:00", TimeFormat.clock(0));
+        assertEquals("2:30", TimeFormat.clock(3000));
+        assertEquals("1:00:05", TimeFormat.clock(72100));
     }
 }

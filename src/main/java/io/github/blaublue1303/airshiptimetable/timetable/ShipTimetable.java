@@ -3,10 +3,11 @@ package io.github.blaublue1303.airshiptimetable.timetable;
 import java.util.List;
 import java.util.UUID;
 
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
-
-/** Snapshot of one automated ship and its upcoming stops. */
-public record ShipTimetable(UUID transponderId, String shipName, String scheduleTitle, ResourceKey<Level> dimension,
+/**
+ * Snapshot of one automated ship and its upcoming stops.
+ *
+ * @param dimension dimension id such as {@code minecraft:overworld} (plain text, so the class needs no Minecraft code)
+ */
+public record ShipTimetable(UUID transponderId, String shipName, String scheduleTitle, String dimension,
                             List<Arrival> arrivals) {
 }

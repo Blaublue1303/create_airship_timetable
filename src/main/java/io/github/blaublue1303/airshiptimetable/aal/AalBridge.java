@@ -167,7 +167,7 @@ public final class AalBridge {
 
         List<Arrival> arrivals = EtaCalculator.arrivals(legs, index, flown, waiting, now - progress.since(), schedule.loop());
         return new ShipTimetable(transponderId, shipName == null || shipName.isBlank() ? "?" : shipName,
-                schedule.title(), level.dimension(), arrivals);
+                schedule.title(), level.dimension().location().toString(), arrivals);
     }
 
     private static long duration(RouteSegment segment) {

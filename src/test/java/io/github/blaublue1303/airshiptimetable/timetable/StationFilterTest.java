@@ -31,12 +31,12 @@ class StationFilterTest {
                 new ShipTimetable(UUID.randomUUID(), "Geist", "", null, List.of(unknown)),
                 new ShipTimetable(UUID.randomUUID(), "Möwe", "", null,
                         List.of(new Arrival(UUID.randomUUID(), "Berg", 10, false, ""))));
-        List<BoardEntry> board = TimetableCache.board(ships, null, StationFilter.of("Hafen"), 10);
+        List<BoardEntry> board = Board.build(ships, null, StationFilter.of("Hafen"), 10);
         assertEquals(3, board.size());
         assertEquals("Albatros", board.get(0).shipName());
         assertEquals("Zeppelin", board.get(1).shipName());
         assertEquals(900, board.get(1).arrival().etaTicks()); // first matching stop only
         assertEquals("Geist", board.get(2).shipName());
-        assertEquals(1, TimetableCache.board(ships, null, StationFilter.of("Hafen"), 1).size());
+        assertEquals(1, Board.build(ships, null, StationFilter.of("Hafen"), 1).size());
     }
 }
