@@ -1,0 +1,47 @@
+package io.github.blaublue1303.airshiptimetable.timetable;
+
+import java.util.List;
+
+import io.github.blaublue1303.airshiptimetable.aal.AalBridge;
+
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.Level;
+
+/** Server-side timetable, refreshed once per second on the server thread. */
+public final class TimetableCache {
+    public static final int REFRESH_TICKS = 20;
+
+    private static volatile List<ShipTimetable> ships = List.of();
+    private static volatile boolean overridden;
+
+    private TimetableCache() {
+    }
+
+    public static void refresh(MinecraftServer server) {
+        if (!overridden) {
+            ships = List.copyOf(AalBridge.collect(server));
+        }
+    }
+
+    public static void clear() {
+        ships = List.of();
+        overridden = false;
+    }
+
+    /** Fixed ships instead of the real ones, for the self test. */
+    public static void override(List<ShipTimetable> fixed) {
+        ships = List.copyOf(fixed);
+        overridden = true;
+    }
+
+    public static List<ShipTimetable> ships() {
+        return ships;
+    }
+
+    /** Next arrival of each ship at a station matching the filter, soonest first, unpredictable ones last. */
+    public static List<BoardEntry> board(ResourceKey<Level> dimension, StationFilter filter, int maxRows) {
+        return Board.build(ships, dimension == null ? null : dimension.location().toString(), filter, maxRows);
+    }
+
+}

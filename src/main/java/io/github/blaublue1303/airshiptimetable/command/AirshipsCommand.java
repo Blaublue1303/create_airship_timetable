@@ -1,0 +1,99 @@
+package io.github.blaublue1303.airshiptimetable.command;
+
+import java.util.List;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+
+import io.github.blaublue1303.airshiptimetable.aal.AalBridge;
+import io.github.blaublue1303.airshiptimetable.timetable.Arrival;
+import io.github.blaublue1303.airshiptimetable.timetable.BoardEntry;
+import io.github.blaublue1303.airshiptimetable.timetable.EtaText;
+import io.github.blaublue1303.airshiptimetable.timetable.ShipTimetable;
+import io.github.blaublue1303.airshiptimetable.timetable.StationFilter;
+import io.github.blaublue1303.airshiptimetable.timetable.TimetableCache;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+
+/**
+ * {@code /airships} lists every automated airship with its next stops,
+ * {@code /airships at <station>} shows the next arrivals at a station ({@code *} as wildcard). Open to all players.
+ */
+public final class AirshipsCommand {
+    private static final int SHOWN_STOPS = 4;
+
+    private AirshipsCommand() {
+    }
+
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("airships")
+                .executes(AirshipsCommand::listShips)
+                .then(Commands.literal("at")
+                        .then(Commands.argument("station", StringArgumentType.greedyString())
+                                .executes(AirshipsCommand::listStation))));
+    }
+
+    private static int listShips(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        if (!checkAvailable(source)) {
+            return 0;
+        }
+        List<ShipTimetable> ships = TimetableCache.ships();
+        if (ships.isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("airshiptimetable.command.no_ships"), false);
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("airshiptimetable.command.ships_header", ships.size())
+                .withStyle(ChatFormatting.GOLD), false);
+        for (ShipTimetable ship : ships) {
+            MutableComponent line = Component.literal(ship.shipName()).withStyle(ChatFormatting.WHITE);
+            List<Arrival> arrivals = ship.arrivals();
+            for (int i = 0; i < Math.min(SHOWN_STOPS, arrivals.size()); i++) {
+                Arrival arrival = arrivals.get(i);
+                line.append(Component.literal(i == 0 ? "  > " : ", ").withStyle(ChatFormatting.DARK_GRAY));
+                line.append(Component.literal(arrival.stationName() + " ").withStyle(i == 0 ? ChatFormatting.AQUA : ChatFormatting.GRAY));
+                line.append(EtaText.of(arrival).withStyle(ChatFormatting.GRAY));
+            }
+            source.sendSuccess(() -> line, false);
+        }
+        return ships.size();
+    }
+
+    private static int listStation(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        if (!checkAvailable(source)) {
+            return 0;
+        }
+        String station = StringArgumentType.getString(context, "station");
+        List<BoardEntry> board = TimetableCache.board(null, StationFilter.of(station), 10);
+        if (board.isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("airshiptimetable.command.no_arrivals", station), false);
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("airshiptimetable.command.station_header", station)
+                .withStyle(ChatFormatting.GOLD), false);
+        for (BoardEntry entry : board) {
+            MutableComponent line = EtaText.of(entry.arrival()).withStyle(ChatFormatting.AQUA)
+                    .append(Component.literal("  " + entry.shipName()).withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(" @ " + entry.arrival().stationName()).withStyle(ChatFormatting.GRAY));
+            if (!entry.arrival().nextStationName().isEmpty()) {
+                line.append(Component.literal("  > " + entry.arrival().nextStationName()).withStyle(ChatFormatting.DARK_GRAY));
+            }
+            source.sendSuccess(() -> line, false);
+        }
+        return board.size();
+    }
+
+    private static boolean checkAvailable(CommandSourceStack source) {
+        if (AalBridge.isDisabled()) {
+            source.sendFailure(Component.translatable("airshiptimetable.command.unsupported"));
+            return false;
+        }
+        return true;
+    }
+}
