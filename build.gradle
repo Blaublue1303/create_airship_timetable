@@ -75,6 +75,8 @@ dependencies {
     // Automated Logistics: compile only. Players install it themselves (it needs Create Aeronautics).
     compileOnly("maven.modrinth:create-aeronautics-automated-logistics:${aal_version}")
     compileOnly("dev.ryanhcode.sable:sable-common-${minecraft_version}:${sable_version}") { transitive = false }
+    // Create Railways Navigator: optional, compile only. Its internals are used through mixins (no API for this).
+    compileOnly("maven.modrinth:create-railways-navigator:${crn_version}") { transitive = false }
 
     testImplementation(platform('org.junit:junit-bom:5.11.3'))
     testImplementation('org.junit.jupiter:junit-jupiter')

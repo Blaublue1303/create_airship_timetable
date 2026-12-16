@@ -16,6 +16,7 @@ import com.mojang.logging.LogUtils;
 import io.github.blaublue1303.airshiptimetable.timetable.Arrival;
 import io.github.blaublue1303.airshiptimetable.timetable.EtaCalculator;
 import io.github.blaublue1303.airshiptimetable.timetable.Leg;
+import io.github.blaublue1303.airshiptimetable.timetable.ShipRun;
 import io.github.blaublue1303.airshiptimetable.timetable.ShipTimetable;
 
 import net.minecraft.resources.ResourceKey;
@@ -165,9 +166,11 @@ public final class AalBridge {
             flown = flownTicks(segments.get(index).get(), position);
         }
 
-        List<Arrival> arrivals = EtaCalculator.arrivals(legs, index, flown, waiting, now - progress.since(), schedule.loop());
+        long waited = now - progress.since();
+        List<Arrival> arrivals = EtaCalculator.arrivals(legs, index, flown, waiting, waited, schedule.loop());
+        ShipRun run = EtaCalculator.run(legs, index, flown, waiting, waited, schedule.loop());
         return new ShipTimetable(transponderId, shipName == null || shipName.isBlank() ? "?" : shipName,
-                schedule.title(), level.dimension().location().toString(), arrivals);
+                schedule.title(), level.dimension().location().toString(), arrivals, run);
     }
 
     private static long duration(RouteSegment segment) {

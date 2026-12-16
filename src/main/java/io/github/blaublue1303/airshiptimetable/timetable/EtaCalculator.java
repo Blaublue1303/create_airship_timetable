@@ -69,6 +69,73 @@ public final class EtaCalculator {
         return result;
     }
 
+    /**
+     * Stops with exact times for route planning. Same inputs as {@link #arrivals}.
+     *
+     * <p>Unlike {@link #arrivals} this never guesses: it stops at the first flight or stay whose length is unknown.
+     * A looping schedule is followed for two rounds so a passenger can ride past the end of the schedule.
+     */
+    public static ShipRun run(List<Leg> legs, int currentIndex, long progressTicks, boolean atTarget,
+                              long waitedTicks, boolean loop) {
+        int n = legs.size();
+        if (n == 0 || currentIndex < 0 || currentIndex >= n) {
+            return ShipRun.EMPTY;
+        }
+        Leg current = legs.get(currentIndex);
+        long time;
+        if (atTarget) {
+            time = 0;
+        } else if (current.travelKnown()) {
+            time = Math.max(0, current.travelTicks() - Math.max(0, progressTicks));
+        } else {
+            return ShipRun.EMPTY;
+        }
+
+        List<TimedCall> calls = new ArrayList<>();
+        int maxCalls = loop ? 2 * n : n - currentIndex;
+        int index = currentIndex;
+        long waited = atTarget ? Math.max(0, waitedTicks) : 0;
+        for (int step = 0; step < maxCalls; step++) {
+            Leg stay = legs.get(index);
+            int lap = (currentIndex + step) / n;
+            if (!stay.waitKnown()) {
+                calls.add(new TimedCall(stay.stationId(), stay.stationName(), index, time, time, lap));
+                break;
+            }
+            long departure = time + Math.max(0, stay.waitTicks() - waited);
+            calls.add(new TimedCall(stay.stationId(), stay.stationName(), index, time, departure, lap));
+            waited = 0;
+
+            int nextIndex = index + 1;
+            if (nextIndex >= n) {
+                if (!loop) {
+                    break;
+                }
+                nextIndex = 0;
+            }
+            Leg next = legs.get(nextIndex);
+            if (!next.travelKnown()) {
+                break;
+            }
+            time = departure + next.travelTicks();
+            index = nextIndex;
+        }
+
+        long period = 0;
+        if (loop) {
+            for (Leg leg : legs) {
+                if (!leg.travelKnown() || !leg.waitKnown()) {
+                    period = 0;
+                    break;
+                }
+                period += leg.travelTicks() + leg.waitTicks();
+            }
+        }
+        // Board only during the first round; the second round is there so a trip can run past the schedule's end.
+        int boardable = Math.min(Math.max(0, calls.size() - 1), loop ? n : calls.size());
+        return new ShipRun(calls, boardable, period);
+    }
+
     private static String nextName(List<Leg> legs, int index, boolean loop) {
         int next = index + 1;
         if (next >= legs.size()) {

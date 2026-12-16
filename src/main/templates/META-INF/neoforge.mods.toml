@@ -44,3 +44,14 @@ Made with AI assistance.
     versionRange="${aal_version_range}"
     ordering="AFTER"
     side="BOTH"
+
+# Optional: with Create Railways Navigator 0.10 or newer, airships also show up in its route search.
+[[dependencies.${mod_id}]]
+    modId="createrailwaysnavigator"
+    type="optional"
+    versionRange="*"
+    ordering="NONE"
+    side="BOTH"
+
+[[mixins]]
+    config="airshiptimetable.crn.mixins.json"

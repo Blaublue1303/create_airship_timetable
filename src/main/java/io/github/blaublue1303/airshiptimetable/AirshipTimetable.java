@@ -15,7 +15,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -40,7 +42,8 @@ public final class AirshipTimetable {
 
     private static int tickCounter;
 
-    public AirshipTimetable(IEventBus modBus) {
+    public AirshipTimetable(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         DISPLAY_SOURCES.register(modBus);
         modBus.addListener(AirshipTimetable::commonSetup);
         NeoForge.EVENT_BUS.addListener(AirshipTimetable::onServerTick);
