@@ -13,16 +13,26 @@ public final class TimetableCache {
     public static final int REFRESH_TICKS = 20;
 
     private static volatile List<ShipTimetable> ships = List.of();
+    private static volatile boolean overridden;
 
     private TimetableCache() {
     }
 
     public static void refresh(MinecraftServer server) {
-        ships = List.copyOf(AalBridge.collect(server));
+        if (!overridden) {
+            ships = List.copyOf(AalBridge.collect(server));
+        }
     }
 
     public static void clear() {
         ships = List.of();
+        overridden = false;
+    }
+
+    /** Fixed ships instead of the real ones, for the self test. */
+    public static void override(List<ShipTimetable> fixed) {
+        ships = List.copyOf(fixed);
+        overridden = true;
     }
 
     public static List<ShipTimetable> ships() {
