@@ -25,7 +25,7 @@ Automated Logistics has no official API. If a future version changes what this a
 
 ## Beta
 
-This is an early beta. Please report wrong times or problems on the issue tracker.
+This is an early beta. Please report wrong times or problems to the author.
 
 ## Made with AI
 
