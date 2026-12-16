@@ -1,0 +1,12 @@
+{
+  "airshiptimetable.display_source.airship_departures": "Luftschiff-Abfahrten",
+  "airshiptimetable.eta.now": "jetzt",
+  "airshiptimetable.eta.in": "in %s",
+  "airshiptimetable.eta.earliest": "frühestens in %s",
+  "airshiptimetable.eta.unknown": "Zeit unbekannt",
+  "airshiptimetable.command.no_ships": "Gerade fährt kein automatisches Luftschiff einen Fahrplan.",
+  "airshiptimetable.command.ships_header": "Automatische Luftschiffe (%s):",
+  "airshiptimetable.command.station_header": "Nächste Luftschiffe an %s:",
+  "airshiptimetable.command.no_arrivals": "Kein Luftschiff fliegt eine Station an, die zu „%s“ passt.",
+  "airshiptimetable.command.unsupported": "Luftschiff-Fahrpläne sind ausgeschaltet: Diese Version von Automated Logistics wird nicht unterstützt. Details im Server-Log."
+}

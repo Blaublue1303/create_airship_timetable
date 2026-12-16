@@ -1,0 +1,12 @@
+{
+  "airshiptimetable.display_source.airship_departures": "Airship Departures",
+  "airshiptimetable.eta.now": "now",
+  "airshiptimetable.eta.in": "in %s",
+  "airshiptimetable.eta.earliest": "earliest in %s",
+  "airshiptimetable.eta.unknown": "time unknown",
+  "airshiptimetable.command.no_ships": "No automated airship is running a schedule right now.",
+  "airshiptimetable.command.ships_header": "Automated airships (%s):",
+  "airshiptimetable.command.station_header": "Next airships at %s:",
+  "airshiptimetable.command.no_arrivals": "No airship is heading for a station matching \"%s\".",
+  "airshiptimetable.command.unsupported": "Airship timetables are switched off: this version of Automated Logistics is not supported. See the server log."
+}
