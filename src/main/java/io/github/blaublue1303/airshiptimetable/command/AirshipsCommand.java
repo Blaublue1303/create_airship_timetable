@@ -25,14 +25,18 @@ import net.minecraft.network.chat.MutableComponent;
  * {@code /airships at <station>} shows the next arrivals at a station ({@code *} as wildcard). Open to all players.
  */
 public final class AirshipsCommand {
-    private static final int SHOWN_STOPS = 4;
-
+    
     private AirshipsCommand() {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("airships")
                 .executes(AirshipsCommand::listShips)
+                .then(Commands.literal("ship")
+                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                                .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        TimetableCache.ships().stream().map(ShipTimetable::shipName).toList(), builder))
+                                .executes(AirshipsCommand::showShip)))
                 .then(Commands.literal("at")
                         .then(Commands.argument("station", StringArgumentType.greedyString())
                                 .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
@@ -55,7 +59,7 @@ public final class AirshipsCommand {
         for (ShipTimetable ship : ships) {
             MutableComponent line = Component.literal(ship.shipName()).withStyle(ChatFormatting.WHITE);
             List<Arrival> arrivals = ship.arrivals();
-            for (int i = 0; i < Math.min(SHOWN_STOPS, arrivals.size()); i++) {
+            for (int i = 0; i < Math.min(io.github.blaublue1303.airshiptimetable.Config.commandStops(), arrivals.size()); i++) {
                 Arrival arrival = arrivals.get(i);
                 line.append(Component.literal(i == 0 ? "  > " : ", ").withStyle(ChatFormatting.DARK_GRAY));
                 line.append(Component.literal(arrival.stationName() + " ").withStyle(i == 0 ? ChatFormatting.AQUA : ChatFormatting.GRAY));
@@ -64,6 +68,28 @@ public final class AirshipsCommand {
             source.sendSuccess(() -> line, false);
         }
         return ships.size();
+    }
+
+    /** All upcoming stops of one ship (one full round at most), not just the first few. */
+    private static int showShip(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        if (!checkAvailable(source)) {
+            return 0;
+        }
+        String name = StringArgumentType.getString(context, "name");
+        ShipTimetable ship = TimetableCache.ships().stream()
+                .filter(s -> s.shipName().equalsIgnoreCase(name)).findFirst().orElse(null);
+        if (ship == null) {
+            source.sendFailure(Component.translatable("airshiptimetable.command.no_ship", name));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal(ship.shipName()).withStyle(ChatFormatting.GOLD), false);
+        for (Arrival arrival : ship.arrivals()) {
+            MutableComponent line = Component.literal(" " + arrival.stationName() + "  ").withStyle(ChatFormatting.AQUA)
+                    .append(EtaText.of(arrival).withStyle(ChatFormatting.GRAY));
+            source.sendSuccess(() -> line, false);
+        }
+        return ship.arrivals().size();
     }
 
     private static int listStation(CommandContext<CommandSourceStack> context) {

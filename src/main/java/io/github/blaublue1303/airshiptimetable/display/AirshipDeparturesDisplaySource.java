@@ -90,7 +90,7 @@ public class AirshipDeparturesDisplaySource extends StationSummaryDisplaySource 
     /** Shown in the destination column: the schedule's title, else the next station after this stop. */
     private static String destination(BoardEntry entry) {
         String title = entry.scheduleTitle();
-        if (title != null && !title.isBlank() && !title.equals("Airship Schedule")) {
+        if (io.github.blaublue1303.airshiptimetable.Config.titleAsDestination() && title != null && !title.isBlank() && !title.equals("Airship Schedule")) {
             return title;
         }
         return entry.arrival().nextStationName();

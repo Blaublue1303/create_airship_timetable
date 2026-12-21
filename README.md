@@ -3,7 +3,7 @@
 **English:** An addon for [Create Aeronautics: Automated Logistics](https://www.curseforge.com/minecraft/mc-mods/create-aeronautics-automated-logistics) (NeoForge 1.21.1, Create 6). It shows when your automated airships arrive at their stations:
 
 - **Departure board:** connect a Create Display Link to an *Airship Station*, pick **Airship Departures** and point it at a Flap Display. It works like Create's train station board: name filter with `*`, column sizes, "now", minutes.
-- **Chat:** `/airships` lists every automated airship with its next stops, `/airships at <station>` the next arrivals at a station.
+- **Chat:** `/airships` lists every automated airship with its next stops, `/airships at <station>` the next arrivals at a station, `/airships ship <name>` all upcoming stops of one ship.
 - **Create Railways Navigator (optional):** airships show up in the route search of the navigator. Needs Navigator 0.10 or newer. To change between train and airship, give the airship station the same name as the train station or put both into one Navigator station tag. Can be switched off in `config/airshiptimetable-common.toml`.
 
 Made with AI assistance (Claude by Anthropic). Not affiliated with Create, Create Aeronautics or Automated Logistics.
@@ -17,7 +17,7 @@ Addon für **Create Aeronautics: Automated Logistics**. Es zeigt, wann eure auto
 ### So benutzt man es
 
 - **Anzeigetafel:** Einen Display Link an eine *Airship Station* setzen, als Quelle **Luftschiff-Abfahrten** wählen und mit einem Flap Display verbinden. Die Einstellungen sind dieselben wie bei Creates Bahnhofstafel (Namensfilter mit `*`, Spaltenbreiten).
-- **Chat:** `/airships` zeigt alle Luftschiffe mit den nächsten Stationen, `/airships at <Station>` die nächsten Ankünfte an einer Station.
+- **Chat:** `/airships` zeigt alle Luftschiffe mit den nächsten Stationen, `/airships at <Station>` die nächsten Ankünfte an einer Station, `/airships ship <Name>` alle kommenden Halte eines Schiffs.
 - **Create Railways Navigator ab 0.10 (optional):** Luftschiffe erscheinen in der Routensuche des Navigators (das „Zug-Handy“). Umsteigen zwischen Zug und Luftschiff klappt, wenn die Luftschiff-Station genauso heißt wie der Bahnhof oder beide im selben Navigator-Stations-Tag sind. Abschaltbar in `config/airshiptimetable-common.toml` (`navigator.enabled`).
 
 ### Navigator-Einbindung im Detail

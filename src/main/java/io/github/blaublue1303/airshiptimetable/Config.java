@@ -6,6 +6,9 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class Config {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.BooleanValue NAVIGATOR_INTEGRATION;
+    public static final ModConfigSpec.IntValue REFRESH_SECONDS;
+    public static final ModConfigSpec.BooleanValue TITLE_AS_DESTINATION;
+    public static final ModConfigSpec.IntValue COMMAND_STOPS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -16,10 +19,51 @@ public final class Config {
                         "Put an airship station and a train station into the same Navigator station tag to allow transfers between them.")
                 .define("enabled", true);
         builder.pop();
+        builder.push("timetable");
+        REFRESH_SECONDS = builder
+                .comment("How often the timetable of all airships is recalculated, in seconds.",
+                        "Higher values cost less server time on servers with many airships; boards and commands then update less often.")
+                .defineInRange("refreshSeconds", 1, 1, 30);
+        builder.pop();
+        builder.push("display");
+        TITLE_AS_DESTINATION = builder
+                .comment("Show the schedule's title in the destination column of the board when it has one.",
+                        "When off, the board always shows the station the ship goes to next.")
+                .define("scheduleTitleAsDestination", true);
+        builder.pop();
+        builder.push("command");
+        COMMAND_STOPS = builder
+                .comment("How many upcoming stops /airships shows per ship.")
+                .defineInRange("shownStops", 4, 1, 10);
+        builder.pop();
         SPEC = builder.build();
     }
 
     private Config() {
+    }
+
+    public static int refreshTicks() {
+        try {
+            return REFRESH_SECONDS.get() * 20;
+        } catch (IllegalStateException notLoaded) {
+            return 20;
+        }
+    }
+
+    public static boolean titleAsDestination() {
+        try {
+            return TITLE_AS_DESTINATION.get();
+        } catch (IllegalStateException notLoaded) {
+            return true;
+        }
+    }
+
+    public static int commandStops() {
+        try {
+            return COMMAND_STOPS.get();
+        } catch (IllegalStateException notLoaded) {
+            return 4;
+        }
     }
 
     /** Config value, or the default while the config is not loaded yet. */

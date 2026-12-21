@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.4.0] - 2026-12-21
+
+- New command `/airships ship <name>`: all upcoming stops of one ship, with name suggestions.
+- New config options in `config/airshiptimetable-common.toml`: `timetable.refreshSeconds` (1 to 30, default 1; higher saves server time with many ships), `display.scheduleTitleAsDestination` (default on) and `command.shownStops` (1 to 10, default 4).
+
 ## [0.3.0] - 2026-12-21
 
 - Arrival times no longer jump on routes that cross themselves or fly out and back along the same path: the ship's progress is only searched forward from the last detected point.
