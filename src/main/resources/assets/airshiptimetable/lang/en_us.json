@@ -8,5 +8,6 @@
   "airshiptimetable.command.ships_header": "Automated airships (%s):",
   "airshiptimetable.command.station_header": "Next airships at %s:",
   "airshiptimetable.command.no_arrivals": "No airship is heading for a station matching \"%s\".",
-  "airshiptimetable.command.unsupported": "Airship timetables are switched off: this version of Automated Logistics is not supported. See the server log."
+  "airshiptimetable.command.unsupported": "Airship timetables are switched off: this version of Automated Logistics is not supported. See the server log.",
+  "airshiptimetable.command.no_ship": "No airship called \"%s\" is running a schedule."
 }
