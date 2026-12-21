@@ -1,0 +1,23 @@
+# Changelog
+
+## [0.3.0] - 2026-12-21
+
+- Arrival times no longer jump on routes that cross themselves or fly out and back along the same path: the ship's progress is only searched forward from the last detected point.
+- `/airships at <station>` now suggests the station names of all running ships.
+- Leaving a world in single player resets the timetable state, including a switched-off integration, so the next world starts clean.
+- The CI self test now starts a real server with Railways Navigator 0.10.0 and 0.10.1-beta together with Automated Logistics 0.6.2 and 0.7.0, and checks that the Automated Logistics bridge still matches.
+
+## [0.2.0] - unreleased
+
+- Made with AI assistance.
+- Optional support for Create Railways Navigator 0.10 or newer: automated airships show up in the navigator's route search, also combined with trains. Airship and train stations with the same name or in the same Navigator station tag count as one stop for changing.
+- The Navigator's station tags and blacklists also apply to airships: a blacklisted ship name is left out, a blacklisted station can't be used to get on or off.
+- Only exactly predictable times are used for route search; stops with cargo, redstone or time-of-day conditions end a ride.
+- New config `config/airshiptimetable-common.toml`, option `navigator.enabled` (default on).
+
+## [0.1.0] - unreleased
+
+- First version, made with AI assistance.
+- Display Link source "Airship Departures" on the Airship Station of Create Aeronautics: Automated Logistics: a Create-style departure board with arrival times.
+- `/airships` lists all automated airships with their next stops, `/airships at <station>` the next arrivals at a station.
+- Arrival times come from the recorded flight time of each route plus timed stays at stations.

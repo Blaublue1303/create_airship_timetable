@@ -1,0 +1,57 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+issueTrackerURL="https://github.com/Blaublue1303/create_airship_timetable/issues"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="blaublue1303"
+credits="Made with AI assistance (Claude by Anthropic). Reads airship routes from Create Aeronautics: Automated Logistics by SprocketGames."
+description='''
+Airship timetables for Create Aeronautics: Automated Logistics.
+
+Shows when automated airships arrive at their stations, with an estimated time based on the recorded flight. Connect a Display Link to an Airship Station and pick "Airship Departures" to get a Create-style departure board, or use /airships in chat.
+
+Made with AI assistance.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="${neo_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="create"
+    type="required"
+    versionRange="${create_version_range}"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="create_aeronautics_automated_logistics"
+    type="required"
+    versionRange="${aal_version_range}"
+    ordering="AFTER"
+    side="BOTH"
+
+# Optional: with Create Railways Navigator 0.10 or newer, airships also show up in its route search.
+[[dependencies.${mod_id}]]
+    modId="createrailwaysnavigator"
+    type="optional"
+    versionRange="*"
+    ordering="NONE"
+    side="BOTH"
+
+[[mixins]]
+    config="airshiptimetable.crn.mixins.json"
