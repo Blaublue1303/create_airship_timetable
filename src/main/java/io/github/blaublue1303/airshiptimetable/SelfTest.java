@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 
+import io.github.blaublue1303.airshiptimetable.aal.AalBridge;
 import io.github.blaublue1303.airshiptimetable.timetable.EtaCalculator;
 import io.github.blaublue1303.airshiptimetable.timetable.Leg;
 import io.github.blaublue1303.airshiptimetable.timetable.ShipTimetable;
@@ -48,7 +49,7 @@ public final class SelfTest {
                     "", "minecraft:overworld", List.of(), EtaCalculator.run(legs, 0, 0, true, 0, true))));
         }
         if (ticks == 100) {
-            String result = run();
+            String result = run(server);
             LOGGER.info("Airship Timetable self test: {}", result);
             try {
                 Files.writeString(Path.of("airshiptimetable-selftest.txt"), result + "\n");
@@ -59,7 +60,14 @@ public final class SelfTest {
         }
     }
 
-    private static String run() {
+    private static String run(MinecraftServer server) {
+        if (ModList.get().isLoaded("create_aeronautics_automated_logistics")) {
+            // The bridge reads private fields of Automated Logistics; this proves the installed version still matches.
+            AalBridge.collect(server);
+            if (AalBridge.isDisabled()) {
+                return "FAIL Automated Logistics bridge switched itself off";
+            }
+        }
         if (!ModList.get().isLoaded("createrailwaysnavigator")) {
             return "FAIL Railways Navigator not installed";
         }
