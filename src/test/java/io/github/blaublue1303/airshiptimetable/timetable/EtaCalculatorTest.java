@@ -98,6 +98,15 @@ class EtaCalculatorTest {
     }
 
     @Test
+    void nearestPointFromOnlyGoesForward() {
+        // route out and back along the same line: at x=10 on the way back the ship must not jump to the outward point
+        double[][] points = {{0, 0, 0}, {10, 0, 0}, {20, 0, 0}, {10, 0, 0.1}, {0, 0, 0.1}};
+        assertEquals(1, EtaCalculator.nearestPointFrom(points, 0, 10, 0, 0));
+        assertEquals(3, EtaCalculator.nearestPointFrom(points, 2, 10, 0, 0));
+        assertEquals(-1, EtaCalculator.nearestPointFrom(new double[0][], 0, 0, 0, 0));
+    }
+
+    @Test
     void clockFormat() {
         assertEquals("0:00", TimeFormat.clock(0));
         assertEquals("2:30", TimeFormat.clock(3000));

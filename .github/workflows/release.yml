@@ -2,8 +2,8 @@ name: Release
 
 # Neue Version veroeffentlichen: mod_version in gradle.properties erhoehen, Abschnitt in
 # CHANGELOG.md ergaenzen, committen und ein Tag "v<Version>" pushen. Der Workflow baut das Jar,
-# laedt es auf CurseForge hoch und haengt es an ein GitHub-Release.
-# Voraussetzung: Repository-Secret CURSEFORGE_TOKEN und curseforge_project_id in gradle.properties.
+# haengt es an ein GitHub-Release.
+# CurseForge-Upload ist abgeschaltet (Daniel: GitHub-Release reicht); `./gradlew publishMods` bleibt von Hand moeglich.
 
 on:
   push:
@@ -29,9 +29,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew build publishMods
-        env:
-          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+      - run: ./gradlew build
       - uses: softprops/action-gh-release@v2
         with:
           files: build/libs/*.jar

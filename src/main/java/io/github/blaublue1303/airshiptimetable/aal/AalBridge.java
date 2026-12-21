@@ -57,7 +57,7 @@ public final class AalBridge {
     /** Per ship: when we first saw it on its current route / waiting at its current station (game time). */
     private static final Map<UUID, Progress> PROGRESS = new HashMap<>();
 
-    private record Progress(int entryIndex, Optional<RouteId> routeId, boolean waiting, long since) {
+    private record Progress(int entryIndex, Optional<RouteId> routeId, boolean waiting, long since, int lastPoint) {
     }
 
     private AalBridge() {
@@ -156,14 +156,16 @@ public final class AalBridge {
         Progress progress = PROGRESS.get(transponderId);
         if (progress == null || progress.entryIndex() != index || !progress.routeId().equals(routeId)
                 || progress.waiting() != waiting) {
-            progress = new Progress(index, routeId, waiting, now);
+            progress = new Progress(index, routeId, waiting, now, 0);
             PROGRESS.put(transponderId, progress);
         }
 
         long flown = now - progress.since();
         Vec3 position = playback == null ? null : playback.position().orElse(null);
         if (!waiting && position != null && segments.get(index).isPresent()) {
-            flown = flownTicks(segments.get(index).get(), position);
+            int point = flownPoint(segments.get(index).get(), position, progress.lastPoint());
+            PROGRESS.put(transponderId, new Progress(index, routeId, waiting, progress.since(), point));
+            flown = flownTicks(segments.get(index).get(), point);
         }
 
         long waited = now - progress.since();
@@ -181,15 +183,29 @@ public final class AalBridge {
         return Math.max(0, points.get(points.size() - 1).tickOffset() - points.get(0).tickOffset());
     }
 
-    private static long flownTicks(RouteSegment segment, Vec3 position) {
+    /** Recorded point closest to the ship, searched forward from the last one so crossing or doubled-back routes don't jump. */
+    private static int flownPoint(RouteSegment segment, Vec3 position, int from) {
         List<RoutePoint> points = segment.points();
         double[][] xyz = new double[points.size()][];
         for (int i = 0; i < points.size(); i++) {
             Vec3 p = points.get(i).position();
             xyz[i] = new double[]{p.x, p.y, p.z};
         }
-        int nearest = EtaCalculator.nearestPoint(xyz, position.x, position.y, position.z);
-        return nearest < 0 ? 0 : points.get(nearest).tickOffset() - points.get(0).tickOffset();
+        int nearest = EtaCalculator.nearestPointFrom(xyz, from, position.x, position.y, position.z);
+        return nearest < 0 ? Math.min(from, points.size() - 1) : nearest;
+    }
+
+    private static long flownTicks(RouteSegment segment, int point) {
+        List<RoutePoint> points = segment.points();
+        return points.get(point).tickOffset() - points.get(0).tickOffset();
+    }
+
+    /** Forget all state, e.g. when the world is left (single player keeps the JVM running). */
+    public static void reset() {
+        PROGRESS.clear();
+        disabled = false;
+        activeSchedulesField = null;
+        ACCESSORS.clear();
     }
 
     private static long waitTicks(AirshipScheduleEntry entry) {

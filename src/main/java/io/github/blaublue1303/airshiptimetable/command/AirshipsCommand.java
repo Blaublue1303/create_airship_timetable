@@ -35,6 +35,8 @@ public final class AirshipsCommand {
                 .executes(AirshipsCommand::listShips)
                 .then(Commands.literal("at")
                         .then(Commands.argument("station", StringArgumentType.greedyString())
+                                .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        TimetableCache.stationNames().stream().toList(), builder))
                                 .executes(AirshipsCommand::listStation))));
     }
 

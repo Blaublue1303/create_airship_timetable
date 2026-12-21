@@ -166,6 +166,24 @@ public final class EtaCalculator {
         return best;
     }
 
+    /** Like {@link #nearestPoint} but only looks at points from index {@code from} on (the ship never flies backwards). */
+    public static int nearestPointFrom(double[][] points, int from, double x, double y, double z) {
+        int start = Math.max(0, Math.min(from, points.length - 1));
+        int best = -1;
+        double bestDistance = Double.MAX_VALUE;
+        for (int i = start; i < points.length; i++) {
+            double dx = points[i][0] - x;
+            double dy = points[i][1] - y;
+            double dz = points[i][2] - z;
+            double d = dx * dx + dy * dy + dz * dz;
+            if (d < bestDistance) {
+                bestDistance = d;
+                best = i;
+            }
+        }
+        return best;
+    }
+
     /** Index of the recorded point closest to {@code pos}; points are flat {x, y, z} triples. */
     public static int nearestPoint(double[][] points, double x, double y, double z) {
         int best = -1;

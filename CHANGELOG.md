@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0] - 2026-12-21
+
+- Arrival times no longer jump on routes that cross themselves or fly out and back along the same path: the ship's progress is only searched forward from the last detected point.
+- `/airships at <station>` now suggests the station names of all running ships.
+- Leaving a world in single player resets the timetable state, including a switched-off integration, so the next world starts clean.
+- The CI self test now starts a real server with Railways Navigator 0.10.0 and 0.10.1-beta together with Automated Logistics 0.6.2 and 0.7.0, and checks that the Automated Logistics bridge still matches.
+
 ## [0.2.0] - unreleased
 
 - Made with AI assistance.

@@ -27,12 +27,26 @@ public final class TimetableCache {
     public static void clear() {
         ships = List.of();
         overridden = false;
+        AalBridge.reset();
     }
 
     /** Fixed ships instead of the real ones, for the self test. */
     public static void override(List<ShipTimetable> fixed) {
         ships = List.copyOf(fixed);
         overridden = true;
+    }
+
+    /** Names of all stations that appear in the timetable, for command suggestions. */
+    public static java.util.SortedSet<String> stationNames() {
+        java.util.SortedSet<String> names = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (ShipTimetable ship : ships) {
+            for (Arrival arrival : ship.arrivals()) {
+                if (!arrival.stationName().isBlank()) {
+                    names.add(arrival.stationName());
+                }
+            }
+        }
+        return names;
     }
 
     public static List<ShipTimetable> ships() {
