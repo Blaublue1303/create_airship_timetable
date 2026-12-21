@@ -1,0 +1,49 @@
+name: Auto release
+
+# Bei jedem Push auf main: Fehlt der Tag v<mod_version>, wird das Jar gebaut und ein GitHub-Release
+# mit diesem Tag angelegt (Changelog-Abschnitt als Text). Version erhoehen + CHANGELOG ergaenzen reicht.
+# Alles in einem Workflow, weil mit GITHUB_TOKEN erzeugte Tags keine anderen Workflows starten.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version und Tag pruefen
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(grep '^mod_version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release v$version gibt es schon."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.v.outputs.exists == 'false'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - if: steps.v.outputs.exists == 'false'
+        uses: gradle/actions/setup-gradle@v4
+      - if: steps.v.outputs.exists == 'false'
+        run: ./gradlew build
+      - if: steps.v.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          version=${TAG#v}
+          awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          gh release create "$TAG" build/libs/*.jar --target "$GITHUB_SHA" --title "Create: Airship Timetable $version" --notes-file notes.md
