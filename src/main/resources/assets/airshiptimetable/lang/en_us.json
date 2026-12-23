@@ -9,5 +9,12 @@
   "airshiptimetable.command.station_header": "Next airships at %s:",
   "airshiptimetable.command.no_arrivals": "No airship is heading for a station matching \"%s\".",
   "airshiptimetable.command.unsupported": "Airship timetables are switched off: this version of Automated Logistics is not supported. See the server log.",
-  "airshiptimetable.command.no_ship": "No airship called \"%s\" is running a schedule."
+  "airshiptimetable.command.no_ship": "No airship called \"%s\" is running a schedule.",
+  "airshiptimetable.eta.about": "in about %s",
+  "airshiptimetable.command.paused": "[paused]",
+  "airshiptimetable.command.no_station": "There is no airship station in this dimension.",
+  "airshiptimetable.watch.on": "You will be told when an airship is about to arrive at %s. Stop with /airships unwatch.",
+  "airshiptimetable.watch.off": "Arrival messages are off.",
+  "airshiptimetable.watch.none": "You are not watching a station.",
+  "airshiptimetable.watch.arriving": "%s arrives at %s: %s"
 }

@@ -9,5 +9,12 @@
   "airshiptimetable.command.station_header": "Nächste Luftschiffe an %s:",
   "airshiptimetable.command.no_arrivals": "Kein Luftschiff fliegt eine Station an, die zu „%s“ passt.",
   "airshiptimetable.command.unsupported": "Luftschiff-Fahrpläne sind ausgeschaltet: Diese Version von Automated Logistics wird nicht unterstützt. Details im Server-Log.",
-  "airshiptimetable.command.no_ship": "Kein Luftschiff namens \"%s\" fährt gerade nach Fahrplan."
+  "airshiptimetable.command.no_ship": "Kein Luftschiff namens \"%s\" fährt gerade nach Fahrplan.",
+  "airshiptimetable.eta.about": "in etwa %s",
+  "airshiptimetable.command.paused": "[pausiert]",
+  "airshiptimetable.command.no_station": "In dieser Dimension gibt es keine Luftschiff-Station.",
+  "airshiptimetable.watch.on": "Du bekommst Bescheid, wenn gleich ein Luftschiff an %s ankommt. Beenden mit /airships unwatch.",
+  "airshiptimetable.watch.off": "Ankunfts-Meldungen sind aus.",
+  "airshiptimetable.watch.none": "Du beobachtest keine Station.",
+  "airshiptimetable.watch.arriving": "%s an %s: %s"
 }

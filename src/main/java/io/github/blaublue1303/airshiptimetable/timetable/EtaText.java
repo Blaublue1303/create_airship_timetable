@@ -8,7 +8,7 @@ public final class EtaText {
     private EtaText() {
     }
 
-    /** "now", "in 2:30", "at the earliest in 2:30" or "unknown". */
+    /** "now", "in 2:30", "in about 2:30", "at the earliest in 2:30" or "unknown". */
     public static MutableComponent of(Arrival arrival) {
         if (!arrival.predictable()) {
             return Component.translatable("airshiptimetable.eta.unknown");
@@ -17,7 +17,8 @@ public final class EtaText {
             return Component.translatable("airshiptimetable.eta.now");
         }
         String time = TimeFormat.clock(arrival.etaTicks());
-        return Component.translatable(arrival.earliest() ? "airshiptimetable.eta.earliest" : "airshiptimetable.eta.in", time);
+        return Component.translatable(arrival.earliest() ? "airshiptimetable.eta.earliest"
+                : arrival.approximate() ? "airshiptimetable.eta.about" : "airshiptimetable.eta.in", time);
     }
 
 }

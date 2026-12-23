@@ -65,6 +65,10 @@ public final class AirshipTimetable {
 
     private static void onServerTick(ServerTickEvent.Post event) {
         SelfTest.tick(event.getServer());
+        TimetableCache.tick();
+        if (event.getServer().getTickCount() % 20 == 0) {
+            Announcer.tick(event.getServer());
+        }
         if (++tickCounter >= Math.max(TimetableCache.REFRESH_TICKS, Config.refreshTicks())) {
             tickCounter = 0;
             TimetableCache.refresh(event.getServer());
@@ -73,5 +77,6 @@ public final class AirshipTimetable {
 
     private static void onServerStopped(ServerStoppedEvent event) {
         TimetableCache.clear();
+        Announcer.reset();
     }
 }

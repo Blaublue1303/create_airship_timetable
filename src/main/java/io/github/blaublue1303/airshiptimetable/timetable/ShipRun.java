@@ -19,6 +19,14 @@ public record ShipRun(List<TimedCall> calls, int boardable, long period) {
         calls = List.copyOf(calls);
     }
 
+    /** The same stops {@code ticks} later. */
+    public ShipRun aged(long ticks) {
+        return new ShipRun(calls.stream()
+                .map(c -> new TimedCall(c.stationId(), c.stationName(), c.entryIndex(),
+                        Math.max(0, c.arrivalTicks() - ticks), Math.max(0, c.departureTicks() - ticks), c.lap()))
+                .toList(), boardable, period);
+    }
+
     public boolean usable() {
         return calls.size() >= 2 && boardable > 0;
     }
