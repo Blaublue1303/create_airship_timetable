@@ -3,7 +3,8 @@
 **English:** An addon for [Create Aeronautics: Automated Logistics](https://www.curseforge.com/minecraft/mc-mods/create-aeronautics-automated-logistics) (NeoForge 1.21.1, Create 6). It shows when your automated airships arrive at their stations:
 
 - **Departure board:** connect a Create Display Link to an *Airship Station*, pick **Airship Departures** and point it at a Flap Display. It works like Create's train station board: name filter with `*`, column sizes, "now", minutes.
-- **Chat:** `/airships` lists every automated airship with its next stops, `/airships at <station>` the next arrivals at a station, `/airships ship <name>` all upcoming stops of one ship.
+- **Chat:** `/airships` lists every automated airship with its next stops, `/airships at <station>` the next arrivals at a station, `/airships ship <name>` all upcoming stops of one ship, `/airships here` the arrivals at the nearest station.
+- **Arrival messages:** `/airships watch [station]` tells you in chat shortly before a ship arrives, `/airships unwatch` stops it.
 - **Create Railways Navigator (optional):** airships show up in the route search of the navigator. Needs Navigator 0.10 or newer. To change between train and airship, give the airship station the same name as the train station or put both into one Navigator station tag. Can be switched off in `config/airshiptimetable-common.toml`.
 
 Made with AI assistance (Claude by Anthropic). Not affiliated with Create, Create Aeronautics or Automated Logistics.
@@ -17,7 +18,8 @@ Addon für **Create Aeronautics: Automated Logistics**. Es zeigt, wann eure auto
 ### So benutzt man es
 
 - **Anzeigetafel:** Einen Display Link an eine *Airship Station* setzen, als Quelle **Luftschiff-Abfahrten** wählen und mit einem Flap Display verbinden. Die Einstellungen sind dieselben wie bei Creates Bahnhofstafel (Namensfilter mit `*`, Spaltenbreiten).
-- **Chat:** `/airships` zeigt alle Luftschiffe mit den nächsten Stationen, `/airships at <Station>` die nächsten Ankünfte an einer Station, `/airships ship <Name>` alle kommenden Halte eines Schiffs.
+- **Chat:** `/airships` zeigt alle Luftschiffe mit den nächsten Stationen, `/airships at <Station>` die nächsten Ankünfte an einer Station, `/airships ship <Name>` alle kommenden Halte eines Schiffs, `/airships here` die Ankünfte an der nächstgelegenen Station.
+- **Ankunfts-Meldungen:** `/airships watch [Station]` sagt dir kurz vor der Ankunft im Chat Bescheid, `/airships unwatch` beendet das.
 - **Create Railways Navigator ab 0.10 (optional):** Luftschiffe erscheinen in der Routensuche des Navigators (das „Zug-Handy“). Umsteigen zwischen Zug und Luftschiff klappt, wenn die Luftschiff-Station genauso heißt wie der Bahnhof oder beide im selben Navigator-Stations-Tag sind. Abschaltbar in `config/airshiptimetable-common.toml` (`navigator.enabled`).
 
 ### Navigator-Einbindung im Detail
@@ -33,12 +35,12 @@ Addon für **Create Aeronautics: Automated Logistics**. Es zeigt, wann eure auto
 
 - Automated Logistics fliegt eine aufgezeichnete Route so schnell ab, wie sie aufgezeichnet wurde. Die Flugzeit einer Strecke ist deshalb die Dauer der Aufnahme.
 - Wo das Schiff gerade ist, liest das Addon aus seiner Position: der nächstgelegene Punkt der Aufnahme sagt, wie weit es schon ist.
-- Feste Wartezeiten an Stationen werden mitgerechnet. Bei Fracht-, Redstone- oder Uhrzeit-Bedingungen ist die Dauer unbekannt, dann heißt es „frühestens in …“.
+- Feste Wartezeiten an Stationen werden mitgerechnet. Bei Fracht-, Redstone- oder Uhrzeit-Bedingungen ist die Dauer unbekannt, dann merkt sich das Addon, wie lange das Schiff dort wirklich stand, und zeigt „in etwa …“. Beim ersten Besuch heißt es „frühestens in …“.
 - Warteschlangen an Docks sind nicht vorhersehbar.
 
 ### Kompatibilität
 
-- Minecraft 1.21.1, NeoForge ab 21.1.219, Create ab 6.0.0, Automated Logistics ab 0.6.0 (gebaut gegen 0.6.2, die CI prüft zusätzlich 0.7.0).
+- Minecraft 1.21.1, NeoForge ab 21.1.219, Create ab 6.0.0, Automated Logistics ab 0.5.2 (gebaut gegen 0.6.2, die CI prüft zusätzlich 0.5.2, 0.6.0 und 0.7.0).
 - Optional Create Railways Navigator ab 0.10 (gebaut gegen 0.10.1-beta).
 - Automated Logistics hat keine offizielle Schnittstelle. Alles, was das Addon von dort liest, steht in `aal/AalBridge.java`. Passt eine neue Version nicht mehr, schaltet sich das Addon mit einer Warnung im Log ab, statt den Server abstürzen zu lassen.
 

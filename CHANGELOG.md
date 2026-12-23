@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.0] - 2026-12-23
+
+- Stops with cargo, redstone and similar conditions now get an estimate: the timetable remembers how long each ship really stayed there (median of the last 5 visits) and shows "in about ...". The first visit after installing still shows "earliest in ...". Kept in the world save.
+- New: `/airships here` shows the next arrivals at the nearest station.
+- New: `/airships watch [station]` tells you in chat shortly before an airship arrives, `/airships unwatch` stops it. Lead time: `watch.leadSeconds` (default 30).
+- Paused ships are marked, their times count as "earliest", and they are left out of the Navigator route search.
+- Times keep counting down between two refreshes, also with a high `timetable.refreshSeconds`.
+- Automated Logistics 0.5.2 and newer is accepted now; the CI self test covers 0.5.2, 0.6.0, 0.6.2 and 0.7.0.
+
 ## [0.4.0] - 2026-12-21
 
 - New command `/airships ship <name>`: all upcoming stops of one ship, with name suggestions.

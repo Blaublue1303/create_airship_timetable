@@ -2,6 +2,7 @@ package io.github.blaublue1303.airshiptimetable.aal;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.ParameterizedType;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -18,6 +19,8 @@ import io.github.blaublue1303.airshiptimetable.timetable.EtaCalculator;
 import io.github.blaublue1303.airshiptimetable.timetable.Leg;
 import io.github.blaublue1303.airshiptimetable.timetable.ShipRun;
 import io.github.blaublue1303.airshiptimetable.timetable.ShipTimetable;
+import io.github.blaublue1303.airshiptimetable.timetable.Station;
+import io.github.blaublue1303.airshiptimetable.timetable.StayMemory;
 
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -27,6 +30,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 import net.sprocketgames.create_aeronautics_automated_logistics.block.entity.AirshipStationBlockEntity;
+import net.sprocketgames.create_aeronautics_automated_logistics.identity.AirshipStationRegistry;
 import net.sprocketgames.create_aeronautics_automated_logistics.route.AirshipSchedule;
 import net.sprocketgames.create_aeronautics_automated_logistics.route.AirshipScheduleCondition;
 import net.sprocketgames.create_aeronautics_automated_logistics.route.AirshipScheduleEntry;
@@ -57,7 +61,12 @@ public final class AalBridge {
     /** Per ship: when we first saw it on its current route / waiting at its current station (game time). */
     private static final Map<UUID, Progress> PROGRESS = new HashMap<>();
 
-    private record Progress(int entryIndex, Optional<RouteId> routeId, boolean waiting, long since, int lastPoint) {
+    /**
+     * @param sawArrival we saw the ship arrive, so the time since then is the whole stay
+     * @param stop       key under which the stay is learned, null if the stay is predictable anyway
+     */
+    private record Progress(int entryIndex, Optional<RouteId> routeId, boolean waiting, long since, int lastPoint,
+                            boolean sawArrival, String stop) {
     }
 
     private AalBridge() {
@@ -68,19 +77,19 @@ public final class AalBridge {
     }
 
     /** Builds the timetable of every running automated ship. Never throws. */
-    public static List<ShipTimetable> collect(MinecraftServer server) {
+    public static List<ShipTimetable> collect(MinecraftServer server, StayMemory stays) {
         if (disabled) {
             return List.of();
         }
         try {
-            return collectUnsafe(server);
+            return collectUnsafe(server, stays);
         } catch (Throwable t) {
             disable(t);
             return List.of();
         }
     }
 
-    private static List<ShipTimetable> collectUnsafe(MinecraftServer server) throws ReflectiveOperationException {
+    private static List<ShipTimetable> collectUnsafe(MinecraftServer server, StayMemory stays) throws ReflectiveOperationException {
         AutomatedLogisticsServices.ensureRuntimeLoaded(server);
         AirshipScheduleExecutionService schedules = AutomatedLogisticsServices.SCHEDULES;
         Map<?, ?> active = activeSchedules(schedules);
@@ -113,7 +122,7 @@ public final class AalBridge {
             seen.add(transponderId);
             try {
                 result.add(timetableFor(level, transponderId, shipNames.getOrDefault(transponderId, schedule.assignedShipName()),
-                        schedule, currentStationId, entryIndex, routeId, playbacks));
+                        schedule, currentStationId, entryIndex, routeId, playbacks, stays));
             } catch (RuntimeException e) {
                 LOGGER.debug("Skipping airship {} in the timetable", transponderId, e);
             }
@@ -124,7 +133,8 @@ public final class AalBridge {
 
     private static ShipTimetable timetableFor(ServerLevel level, UUID transponderId, String shipName, AirshipSchedule schedule,
                                               UUID currentStationId, int entryIndex, Optional<RouteId> routeId,
-                                              Map<RouteId, VehicleRoutePlaybackService.RuntimePlaybackSummary> playbacks) {
+                                              Map<RouteId, VehicleRoutePlaybackService.RuntimePlaybackSummary> playbacks,
+                                              StayMemory stays) {
         List<AirshipScheduleEntry> entries = schedule.entries();
         int index = Math.floorMod(entryIndex, entries.size());
 
@@ -145,18 +155,33 @@ public final class AalBridge {
                     : RouteSegmentResolver.scheduledSegment(level, start, target, e.pinnedSegmentId(), transponderId);
             segments.add(segment);
             long travel = segment.map(AalBridge::duration).orElse(Leg.UNKNOWN);
-            legs.add(new Leg(target, e.displayStationName(), travel, waitTicks(e)));
+            long wait = waitTicks(e);
+            long estimate = wait < 0 ? stays.estimate(stopKey(transponderId, i, e)) : Leg.UNKNOWN;
+            legs.add(new Leg(target, e.displayStationName(), travel, wait, estimate));
         }
 
         // The playback of a schedule entry covers the flight and the stay at the target station.
         VehicleRoutePlaybackService.RuntimePlaybackSummary playback = routeId.map(playbacks::get).orElse(null);
         String state = playback == null ? "" : playback.state();
         boolean waiting = state.equals("WAITING") || state.equals("DOCKED") || state.equals("COMPLETED");
+        boolean paused = state.equals("PAUSED");
         long now = level.getGameTime();
         Progress progress = PROGRESS.get(transponderId);
-        if (progress == null || progress.entryIndex() != index || !progress.routeId().equals(routeId)
+        if (paused && progress != null && progress.entryIndex() == index) {
+            // Keep what we know, but a stay with a pause in it says nothing about the usual stay.
+            progress = new Progress(index, progress.routeId(), progress.waiting(), progress.since(), progress.lastPoint(),
+                    false, progress.stop());
+            PROGRESS.put(transponderId, progress);
+            waiting = progress.waiting();
+        } else if (progress == null || progress.entryIndex() != index || !progress.routeId().equals(routeId)
                 || progress.waiting() != waiting) {
-            progress = new Progress(index, routeId, waiting, now, 0);
+            if (progress != null && progress.entryIndex() != index && progress.waiting() && progress.sawArrival()
+                    && progress.stop() != null) {
+                stays.record(progress.stop(), now - progress.since()); // the ship just left that stop
+            }
+            boolean arrived = waiting && progress != null && !progress.waiting() && progress.entryIndex() == index;
+            String stop = legs.get(index).waitKnown() ? null : stopKey(transponderId, index, entries.get(index));
+            progress = new Progress(index, routeId, waiting, now, 0, arrived, stop);
             PROGRESS.put(transponderId, progress);
         }
 
@@ -164,15 +189,69 @@ public final class AalBridge {
         Vec3 position = playback == null ? null : playback.position().orElse(null);
         if (!waiting && position != null && segments.get(index).isPresent()) {
             int point = flownPoint(segments.get(index).get(), position, progress.lastPoint());
-            PROGRESS.put(transponderId, new Progress(index, routeId, waiting, progress.since(), point));
+            PROGRESS.put(transponderId, new Progress(index, progress.routeId(), waiting, progress.since(), point,
+                    progress.sawArrival(), progress.stop()));
             flown = flownTicks(segments.get(index).get(), point);
         }
 
         long waited = now - progress.since();
         List<Arrival> arrivals = EtaCalculator.arrivals(legs, index, flown, waiting, waited, schedule.loop());
         ShipRun run = EtaCalculator.run(legs, index, flown, waiting, waited, schedule.loop());
-        return new ShipTimetable(transponderId, shipName == null || shipName.isBlank() ? "?" : shipName,
+        ShipTimetable timetable = new ShipTimetable(transponderId,
+                shipName == null || shipName.isBlank() ? "?" : shipName,
                 schedule.title(), level.dimension().location().toString(), arrivals, run);
+        return paused ? timetable.asPaused() : timetable;
+    }
+
+    /** Changes when the stop's conditions are edited, so old stays are not used for new conditions. */
+    private static String stopKey(UUID transponderId, int index, AirshipScheduleEntry entry) {
+        StringBuilder conditions = new StringBuilder();
+        for (List<AirshipScheduleCondition> group : entry.conditionGroups()) {
+            for (AirshipScheduleCondition condition : group) {
+                conditions.append(condition.waitCondition().type().name()).append(',');
+            }
+            conditions.append(';');
+        }
+        if (entry.conditionGroups().isEmpty()) {
+            conditions.append(entry.waitCondition().type().name());
+        }
+        return transponderId + "|" + index + "|" + entry.targetStationId().orElse(null) + "|" + conditions;
+    }
+
+    /** All stations of one dimension, airship and other transport types. */
+    public static List<Station> stations(ResourceKey<Level> dimension) {
+        if (disabled) {
+            return List.of();
+        }
+        try {
+            return AirshipStationRegistry.allStations().stream()
+                    .filter(s -> s.dimension().equals(dimension) && !s.stationName().isBlank())
+                    .map(s -> new Station(s.stationName(), s.stationPos().getX(), s.stationPos().getY(), s.stationPos().getZ()))
+                    .toList();
+        } catch (Throwable t) {
+            disable(t);
+            return List.of();
+        }
+    }
+
+    /**
+     * Checks everything that is read by reflection, without needing a running ship. For the self test.
+     *
+     * @return null if it all matches, else what is missing
+     */
+    public static String verify() {
+        try {
+            Field field = AirshipScheduleExecutionService.class.getDeclaredField("activeSchedules");
+            Class<?> value = (Class<?>) ((ParameterizedType) field.getGenericType()).getActualTypeArguments()[1];
+            for (String component : new String[]{"transponderId", "dimension", "schedule", "currentStationId",
+                    "entryIndex", "activeRouteId"}) {
+                value.getDeclaredMethod(component);
+            }
+            AirshipStationRegistry.allStations().forEach(s -> s.stationPos());
+            return null;
+        } catch (Throwable t) {
+            return t.toString();
+        }
     }
 
     private static long duration(RouteSegment segment) {

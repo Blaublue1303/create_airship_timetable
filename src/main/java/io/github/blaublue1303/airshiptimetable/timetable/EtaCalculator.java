@@ -30,6 +30,7 @@ public final class EtaCalculator {
         }
         long time;
         boolean earliest = false;
+        boolean approximate = false;
         Leg current = legs.get(currentIndex);
         if (atTarget) {
             time = 0;
@@ -56,14 +57,17 @@ public final class EtaCalculator {
             if (time >= 0) {
                 if (stay.waitKnown()) {
                     time += Math.max(0, stay.waitTicks() - waited);
+                } else if (stay.estimateTicks() >= waited && stay.estimateTicks() >= 0) {
+                    time += stay.estimateTicks() - waited;
+                    approximate = true; // learned from earlier visits
                 } else {
                     earliest = true; // stay length unknown: count it as zero, the time becomes "at the earliest"
                 }
                 time = next.travelKnown() ? time + next.travelTicks() : Leg.UNKNOWN;
             }
             waited = 0;
-            result.add(new Arrival(next.stationId(), next.stationName(), time, time >= 0 && earliest,
-                    nextName(legs, nextIndex, loop)));
+            result.add(new Arrival(next.stationId(), next.stationName(), time, time >= 0 && earliest && !approximate,
+                    nextName(legs, nextIndex, loop), time >= 0 && approximate));
             index = nextIndex;
         }
         return result;

@@ -17,6 +17,8 @@ import io.github.blaublue1303.airshiptimetable.timetable.Leg;
 import io.github.blaublue1303.airshiptimetable.timetable.ShipTimetable;
 import io.github.blaublue1303.airshiptimetable.timetable.TimetableCache;
 
+import net.minecraft.commands.CommandSource;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.fml.ModList;
 
@@ -46,7 +48,8 @@ public final class SelfTest {
                     new Leg(UUID.nameUUIDFromBytes(FROM.getBytes()), FROM, 600, 100),
                     new Leg(UUID.nameUUIDFromBytes(TO.getBytes()), TO, 1200, 100));
             TimetableCache.override(List.of(new ShipTimetable(UUID.nameUUIDFromBytes("selftest".getBytes()), "Testschiff",
-                    "", "minecraft:overworld", List.of(), EtaCalculator.run(legs, 0, 0, true, 0, true))));
+                    "", "minecraft:overworld", EtaCalculator.arrivals(legs, 0, 0, true, 0, true),
+                    EtaCalculator.run(legs, 0, 0, true, 0, true))));
         }
         if (ticks == 100) {
             String result = run(server);
@@ -60,13 +63,50 @@ public final class SelfTest {
         }
     }
 
+    /** Runs the chat commands against the made-up ship and reads what they answer. */
+    private static String runCommands(MinecraftServer server) {
+        StringBuilder chat = new StringBuilder();
+        CommandSource reader = new CommandSource() {
+            @Override
+            public void sendSystemMessage(Component message) {
+                chat.append(message.getString()).append('\n');
+            }
+
+            @Override
+            public boolean acceptsSuccess() {
+                return true;
+            }
+
+            @Override
+            public boolean acceptsFailure() {
+                return true;
+            }
+
+            @Override
+            public boolean shouldInformAdmins() {
+                return false;
+            }
+        };
+        for (String command : new String[]{"airships", "airships ship Testschiff", "airships at " + TO, "airships here"}) {
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSource(reader), command);
+        }
+        LOGGER.info("Airship Timetable self test, chat:\n{}", chat);
+        boolean ok = chat.toString().contains("Testschiff") && chat.toString().contains(TO);
+        return ok ? null : "FAIL the /airships commands did not list the test ship: " + chat.toString().replace('\n', ' ');
+    }
+
     private static String run(MinecraftServer server) {
         if (ModList.get().isLoaded("create_aeronautics_automated_logistics")) {
             // The bridge reads private fields of Automated Logistics; this proves the installed version still matches.
-            AalBridge.collect(server);
-            if (AalBridge.isDisabled()) {
-                return "FAIL Automated Logistics bridge switched itself off";
+            AalBridge.collect(server, TimetableData.get(server).stays());
+            String broken = AalBridge.verify();
+            if (AalBridge.isDisabled() || broken != null) {
+                return "FAIL Automated Logistics bridge does not match: " + broken;
             }
+        }
+        String commands = runCommands(server);
+        if (commands != null) {
+            return commands;
         }
         if (!ModList.get().isLoaded("createrailwaysnavigator")) {
             return "FAIL Railways Navigator not installed";

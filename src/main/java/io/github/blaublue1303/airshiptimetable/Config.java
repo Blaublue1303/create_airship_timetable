@@ -9,6 +9,7 @@ public final class Config {
     public static final ModConfigSpec.IntValue REFRESH_SECONDS;
     public static final ModConfigSpec.BooleanValue TITLE_AS_DESTINATION;
     public static final ModConfigSpec.IntValue COMMAND_STOPS;
+    public static final ModConfigSpec.IntValue NOTIFY_LEAD_SECONDS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -35,6 +36,11 @@ public final class Config {
         COMMAND_STOPS = builder
                 .comment("How many upcoming stops /airships shows per ship.")
                 .defineInRange("shownStops", 4, 1, 10);
+        builder.pop();
+        builder.push("watch");
+        NOTIFY_LEAD_SECONDS = builder
+                .comment("How many seconds before the arrival /airships watch tells the player about a ship.")
+                .defineInRange("leadSeconds", 30, 5, 600);
         builder.pop();
         SPEC = builder.build();
     }
@@ -63,6 +69,14 @@ public final class Config {
             return COMMAND_STOPS.get();
         } catch (IllegalStateException notLoaded) {
             return 4;
+        }
+    }
+
+    public static int notifyLeadTicks() {
+        try {
+            return NOTIFY_LEAD_SECONDS.get() * 20;
+        } catch (IllegalStateException notLoaded) {
+            return 600;
         }
     }
 
