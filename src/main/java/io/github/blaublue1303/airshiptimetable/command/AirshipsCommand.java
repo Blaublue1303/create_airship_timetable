@@ -1,5 +1,6 @@
 package io.github.blaublue1303.airshiptimetable.command;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.mojang.brigadier.CommandDispatcher;
@@ -20,6 +21,7 @@ import io.github.blaublue1303.airshiptimetable.timetable.TimetableCache;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,7 +29,8 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * {@code /airships} lists every automated airship with its next stops,
  * {@code /airships at <station>} shows the next arrivals at a station ({@code *} as wildcard), {@code here} those at
- * the nearest station, {@code watch [station]} announces arrivals in chat until {@code unwatch}. Open to all players.
+ * the nearest station, {@code watch [station]} announces arrivals in chat (several stations possible,
+ * listed by {@code watching}) until {@code unwatch [station]}. Open to all players.
  */
 public final class AirshipsCommand {
     
@@ -44,7 +47,13 @@ public final class AirshipsCommand {
                                 .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
                                         TimetableCache.stationNames().stream().toList(), builder))
                                 .executes(context -> watch(context, StringArgumentType.getString(context, "station")))))
-                .then(Commands.literal("unwatch").executes(AirshipsCommand::unwatch))
+                .then(Commands.literal("unwatch")
+                        .executes(context -> unwatch(context, null))
+                        .then(Commands.argument("station", StringArgumentType.greedyString())
+                                .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        watched(ctx.getSource()), builder))
+                                .executes(context -> unwatch(context, StringArgumentType.getString(context, "station")))))
+                .then(Commands.literal("watching").executes(AirshipsCommand::watching))
                 .then(Commands.literal("ship")
                         .then(Commands.argument("name", StringArgumentType.greedyString())
                                 .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
@@ -78,7 +87,8 @@ public final class AirshipsCommand {
             for (int i = 0; i < Math.min(io.github.blaublue1303.airshiptimetable.Config.commandStops(), arrivals.size()); i++) {
                 Arrival arrival = arrivals.get(i);
                 line.append(Component.literal(i == 0 ? "  > " : ", ").withStyle(ChatFormatting.DARK_GRAY));
-                line.append(Component.literal(arrival.stationName() + " ").withStyle(i == 0 ? ChatFormatting.AQUA : ChatFormatting.GRAY));
+                line.append(stationLink(arrival.stationName()).append(" ")
+                        .withStyle(i == 0 ? ChatFormatting.AQUA : ChatFormatting.GRAY));
                 line.append(EtaText.of(arrival).withStyle(ChatFormatting.GRAY));
             }
             source.sendSuccess(() -> line, false);
@@ -101,7 +111,9 @@ public final class AirshipsCommand {
         }
         source.sendSuccess(() -> Component.literal(ship.shipName()).withStyle(ChatFormatting.GOLD), false);
         for (Arrival arrival : ship.arrivals()) {
-            MutableComponent line = Component.literal(" " + arrival.stationName() + "  ").withStyle(ChatFormatting.AQUA)
+            MutableComponent line = Component.literal(" ")
+                    .append(stationLink(arrival.stationName()).withStyle(ChatFormatting.AQUA))
+                    .append("  ")
                     .append(EtaText.of(arrival).withStyle(ChatFormatting.GRAY));
             source.sendSuccess(() -> line, false);
         }
@@ -154,23 +166,59 @@ public final class AirshipsCommand {
         }
         String watched = filter;
         TimetableData data = TimetableData.get(source.getServer());
-        data.watches().put(player.getUUID(), watched);
-        data.setDirty();
+        List<String> stations = data.watches().computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
+        if (stations.stream().noneMatch(watched::equalsIgnoreCase)) {
+            if (stations.size() >= TimetableData.MAX_WATCHES) {
+                source.sendFailure(Component.translatable("airshiptimetable.watch.full", TimetableData.MAX_WATCHES));
+                return 0;
+            }
+            stations.add(watched);
+            data.setDirty();
+        }
         Announcer.forget(player.getUUID());
         source.sendSuccess(() -> Component.translatable("airshiptimetable.watch.on", watched), false);
         return 1;
     }
 
-    private static int unwatch(CommandContext<CommandSourceStack> context)
+    /** {@code station} null = everything. */
+    private static int unwatch(CommandContext<CommandSourceStack> context, String station)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = source.getPlayerOrException();
         TimetableData data = TimetableData.get(source.getServer());
-        boolean removed = data.watches().remove(player.getUUID()) != null;
+        List<String> stations = data.watches().get(player.getUUID());
+        boolean removed = stations != null && (station == null || stations.removeIf(station::equalsIgnoreCase));
+        if (removed && (station == null || stations.isEmpty())) {
+            data.watches().remove(player.getUUID());
+        }
         data.setDirty();
         Announcer.forget(player.getUUID());
-        source.sendSuccess(() -> Component.translatable(removed ? "airshiptimetable.watch.off" : "airshiptimetable.watch.none"), false);
+        String key = !removed ? "airshiptimetable.watch.none"
+                : station == null ? "airshiptimetable.watch.off" : "airshiptimetable.watch.removed";
+        source.sendSuccess(() -> station == null || !removed ? Component.translatable(key)
+                : Component.translatable(key, station), false);
         return removed ? 1 : 0;
+    }
+
+    private static int watching(CommandContext<CommandSourceStack> context)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        List<String> stations = watched(source);
+        source.sendSuccess(() -> stations.isEmpty() ? Component.translatable("airshiptimetable.watch.none")
+                : Component.translatable("airshiptimetable.watch.list", String.join(", ", stations)), false);
+        return stations.size();
+    }
+
+    private static List<String> watched(CommandSourceStack source)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        return List.copyOf(TimetableData.get(source.getServer()).watches().getOrDefault(player.getUUID(), List.of()));
+    }
+
+    /** A station name that shows its arrivals when clicked. */
+    private static MutableComponent stationLink(String name) {
+        return Component.literal(name).withStyle(style -> style
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/airships at " + name)));
     }
 
     private static int showStation(CommandSourceStack source, String station) {

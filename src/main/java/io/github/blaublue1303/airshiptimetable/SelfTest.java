@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
+import com.simibubi.create.api.behaviour.display.DisplaySource;
 
 import io.github.blaublue1303.airshiptimetable.aal.AalBridge;
 import io.github.blaublue1303.airshiptimetable.timetable.EtaCalculator;
@@ -18,8 +19,12 @@ import io.github.blaublue1303.airshiptimetable.timetable.ShipTimetable;
 import io.github.blaublue1303.airshiptimetable.timetable.TimetableCache;
 
 import net.minecraft.commands.CommandSource;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.fml.ModList;
 
 /**
@@ -63,6 +68,19 @@ public final class SelfTest {
         }
     }
 
+    /** Every station block that Automated Logistics has must offer the departure board. */
+    private static String checkStationBlocks() {
+        for (ResourceLocation id : AirshipTimetable.STATIONS) {
+            Block station = BuiltInRegistries.BLOCK.get(id);
+            if (station == Blocks.AIR) {
+                LOGGER.info("Airship Timetable self test: no block {} in this version", id);
+            } else if (!DisplaySource.BY_BLOCK.get(station).contains(AirshipTimetable.AIRSHIP_DEPARTURES.get())) {
+                return "FAIL the departure board is not offered by " + id;
+            }
+        }
+        return null;
+    }
+
     /** Runs the chat commands against the made-up ship and reads what they answer. */
     private static String runCommands(MinecraftServer server) {
         StringBuilder chat = new StringBuilder();
@@ -103,6 +121,10 @@ public final class SelfTest {
             if (AalBridge.isDisabled() || broken != null) {
                 return "FAIL Automated Logistics bridge does not match: " + broken;
             }
+        }
+        String boards = checkStationBlocks();
+        if (boards != null) {
+            return boards;
         }
         String commands = runCommands(server);
         if (commands != null) {

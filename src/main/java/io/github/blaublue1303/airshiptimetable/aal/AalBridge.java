@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 
+import io.github.blaublue1303.airshiptimetable.Config;
 import io.github.blaublue1303.airshiptimetable.timetable.Arrival;
 import io.github.blaublue1303.airshiptimetable.timetable.EtaCalculator;
 import io.github.blaublue1303.airshiptimetable.timetable.Leg;
@@ -196,7 +197,8 @@ public final class AalBridge {
 
         long waited = now - progress.since();
         List<Arrival> arrivals = EtaCalculator.arrivals(legs, index, flown, waiting, waited, schedule.loop());
-        ShipRun run = EtaCalculator.run(legs, index, flown, waiting, waited, schedule.loop());
+        ShipRun run = EtaCalculator.run(legs, index, flown, waiting, waited, schedule.loop(),
+                Config.navigatorLearnedStays());
         ShipTimetable timetable = new ShipTimetable(transponderId,
                 shipName == null || shipName.isBlank() ? "?" : shipName,
                 schedule.title(), level.dimension().location().toString(), arrivals, run);

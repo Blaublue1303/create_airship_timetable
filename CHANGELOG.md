@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.0] - 2026-12-28
+
+- The "Airship Departures" board can now also be picked on the Simurail Station of Automated Logistics (0.6.0 or newer).
+- `/airships watch` can watch up to 10 stations; `/airships watching` lists them, `/airships unwatch <station>` removes one. Stations watched in 0.5.0 are kept.
+- Arrival messages come with a short chime (`watch.sound`).
+- New option `navigator.useLearnedStays` (default off): the route search also rides past cargo and redstone stops, using learned stay times.
+- Station names in `/airships` are clickable and show the arrivals there.
+- Fixed: of two ships with the same name, only one was announced.
+- Tested with Create Railways Navigator 0.10.2-beta.
+
 ## [0.5.0] - 2026-12-23
 
 - Stops with cargo, redstone and similar conditions now get an estimate: the timetable remembers how long each ship really stayed there (median of the last 5 visits) and shows "in about ...". The first visit after installing still shows "earliest in ...". Kept in the world save.

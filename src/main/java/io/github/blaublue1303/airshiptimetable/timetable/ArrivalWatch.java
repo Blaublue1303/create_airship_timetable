@@ -2,7 +2,9 @@ package io.github.blaublue1303.airshiptimetable.timetable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** Decides which arrivals a player who watches a station still has to be told about. Pure Java, unit tested. */
@@ -11,6 +13,22 @@ public final class ArrivalWatch {
     private static final long REARM_TICKS = 200;
 
     private final Set<String> announced = new HashSet<>();
+
+    private static String key(BoardEntry entry) {
+        return (entry.transponderId() == null ? entry.shipName() : entry.transponderId().toString())
+                + "|" + entry.arrival().stationId();
+    }
+
+    /** The boards of several watched stations as one, each visit once. */
+    public static List<BoardEntry> merge(List<List<BoardEntry>> boards) {
+        Map<String, BoardEntry> merged = new LinkedHashMap<>();
+        for (List<BoardEntry> board : boards) {
+            for (BoardEntry entry : board) {
+                merged.putIfAbsent(key(entry), entry);
+            }
+        }
+        return new ArrayList<>(merged.values());
+    }
 
     /**
      * @param board     next arrival of each ship at the watched station(s)
@@ -21,7 +39,8 @@ public final class ArrivalWatch {
         List<BoardEntry> due = new ArrayList<>();
         Set<String> listed = new HashSet<>();
         for (BoardEntry entry : board) {
-            String key = entry.shipName() + "|" + entry.arrival().stationId();
+            // By transponder, because several ships may have the same name.
+            String key = key(entry);
             listed.add(key);
             Arrival arrival = entry.arrival();
             if (!arrival.predictable()) {

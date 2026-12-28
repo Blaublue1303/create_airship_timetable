@@ -74,6 +74,27 @@ class LearnedStayTest {
     }
 
     @Test
+    void routeSearchUsesLearnedStaysOnlyIfAsked() {
+        List<Leg> legs = List.of(new Leg(A, "A", 100, Leg.UNKNOWN, 400), new Leg(B, "B", 600, 100));
+        assertFalse(EtaCalculator.run(legs, 0, 0, true, 0, true).usable());
+        ShipRun run = EtaCalculator.run(legs, 0, 0, true, 0, true, true);
+        assertTrue(run.usable());
+        assertEquals(400, run.calls().get(0).departureTicks());
+        assertEquals(1000, run.calls().get(1).arrivalTicks());
+        assertEquals(1200, run.period());
+        // Longer than usual already: nothing after this stop can be planned.
+        assertFalse(EtaCalculator.run(legs, 0, 0, true, 500, true, true).usable());
+    }
+
+    @Test
+    void shipsWithTheSameNameAreBothAnnounced() {
+        Arrival here = new Arrival(A, "A", 100, false, "B");
+        List<BoardEntry> both = List.of(new BoardEntry("S", "", here, A), new BoardEntry("S", "", here, B));
+        assertEquals(2, new ArrivalWatch().due(both, 600).size());
+        assertEquals(2, ArrivalWatch.merge(List.of(both, both)).size());
+    }
+
+    @Test
     void nearestStation() {
         List<Station> stations = List.of(new Station("far", 100, 64, 0), new Station("near", -5, 64, 0));
         assertEquals("near", Station.nearest(stations, 0, 64, 0).orElseThrow().name());

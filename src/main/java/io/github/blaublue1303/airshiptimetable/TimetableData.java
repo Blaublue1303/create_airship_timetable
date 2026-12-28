@@ -1,6 +1,8 @@
 package io.github.blaublue1303.airshiptimetable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -9,16 +11,19 @@ import io.github.blaublue1303.airshiptimetable.timetable.StayMemory;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** What is kept in the world save: learned stay lengths and the station each player watches. */
+/** What is kept in the world save: learned stay lengths and the stations each player watches. */
 public final class TimetableData extends SavedData {
     private static final String NAME = "airshiptimetable";
 
     private final StayMemory stays = new StayMemory();
-    private final Map<UUID, String> watches = new HashMap<>();
+    public static final int MAX_WATCHES = 10;
+
+    private final Map<UUID, List<String>> watches = new HashMap<>();
 
     public static TimetableData get(MinecraftServer server) {
         return server.overworld().getDataStorage()
@@ -29,7 +34,7 @@ public final class TimetableData extends SavedData {
         return stays;
     }
 
-    public Map<UUID, String> watches() {
+    public Map<UUID, List<String>> watches() {
         return watches;
     }
 
@@ -42,7 +47,15 @@ public final class TimetableData extends SavedData {
         CompoundTag watches = tag.getCompound("watches");
         for (String player : watches.getAllKeys()) {
             try {
-                data.watches.put(UUID.fromString(player), watches.getString(player));
+                List<String> stations = new ArrayList<>();
+                if (watches.contains(player, Tag.TAG_STRING)) {
+                    stations.add(watches.getString(player)); // saved by 0.5.0, one station per player
+                } else {
+                    watches.getList(player, Tag.TAG_STRING).forEach(station -> stations.add(station.getAsString()));
+                }
+                if (!stations.isEmpty()) {
+                    data.watches.put(UUID.fromString(player), stations);
+                }
             } catch (IllegalArgumentException ignored) {
                 // not a player id: drop it
             }
@@ -61,7 +74,11 @@ public final class TimetableData extends SavedData {
         });
         tag.put("stays", list);
         CompoundTag players = new CompoundTag();
-        watches.forEach((player, station) -> players.putString(player.toString(), station));
+        watches.forEach((player, stations) -> {
+            ListTag names = new ListTag();
+            stations.forEach(station -> names.add(StringTag.valueOf(station)));
+            players.put(player.toString(), names);
+        });
         tag.put("watches", players);
         return tag;
     }

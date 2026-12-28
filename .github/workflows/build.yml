@@ -50,6 +50,9 @@ jobs:
           - { crn: yutkbx5l, aal: ESwTkggq }
           - { crn: yutkbx5l, aal: mu6DXA7H }
           - { crn: yutkbx5l, aal: b9UZAqAR }
+          # Navigator 0.10.2-beta
+          - { crn: A3LvGsSB, aal: EgPi4wq9 }
+          - { crn: A3LvGsSB, aal: ESwTkggq }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

@@ -18,7 +18,7 @@ public final class Board {
             }
             for (Arrival arrival : ship.arrivals()) {
                 if (filter.matches(arrival.stationName())) {
-                    entries.add(new BoardEntry(ship.shipName(), ship.scheduleTitle(), arrival));
+                    entries.add(new BoardEntry(ship.shipName(), ship.scheduleTitle(), arrival, ship.transponderId()));
                     break;
                 }
             }
