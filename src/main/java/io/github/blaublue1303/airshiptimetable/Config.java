@@ -9,6 +9,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue REFRESH_SECONDS;
     public static final ModConfigSpec.BooleanValue TITLE_AS_DESTINATION;
     public static final ModConfigSpec.IntValue COMMAND_STOPS;
+    public static final ModConfigSpec.BooleanValue NAVIGATOR_LEARNED_STAYS;
+    public static final ModConfigSpec.BooleanValue NOTIFY_SOUND;
     public static final ModConfigSpec.IntValue NOTIFY_LEAD_SECONDS;
 
     static {
@@ -19,6 +21,10 @@ public final class Config {
                         "Airship stations can then be used as start, destination or transfer point.",
                         "Put an airship station and a train station into the same Navigator station tag to allow transfers between them.")
                 .define("enabled", true);
+        NAVIGATOR_LEARNED_STAYS = builder
+                .comment("Let the route search ride past cargo, redstone and similar stops, using the stay length learned from",
+                        "earlier visits. Routes then reach further, but their times after such a stop are only estimates.")
+                .define("useLearnedStays", false);
         builder.pop();
         builder.push("timetable");
         REFRESH_SECONDS = builder
@@ -41,6 +47,9 @@ public final class Config {
         NOTIFY_LEAD_SECONDS = builder
                 .comment("How many seconds before the arrival /airships watch tells the player about a ship.")
                 .defineInRange("leadSeconds", 30, 5, 600);
+        NOTIFY_SOUND = builder
+                .comment("Play a short chime together with the arrival message.")
+                .define("sound", true);
         builder.pop();
         SPEC = builder.build();
     }
@@ -77,6 +86,22 @@ public final class Config {
             return NOTIFY_LEAD_SECONDS.get() * 20;
         } catch (IllegalStateException notLoaded) {
             return 600;
+        }
+    }
+
+    public static boolean navigatorLearnedStays() {
+        try {
+            return NAVIGATOR_LEARNED_STAYS.get();
+        } catch (IllegalStateException notLoaded) {
+            return false;
+        }
+    }
+
+    public static boolean notifySound() {
+        try {
+            return NOTIFY_SOUND.get();
+        } catch (IllegalStateException notLoaded) {
+            return true;
         }
     }
 

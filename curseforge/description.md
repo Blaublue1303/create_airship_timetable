@@ -7,7 +7,7 @@
 - **Airship Departures board:** put a Create **Display Link** on an *Airship Station*, choose **Airship Departures** as the source and link it to a **Flap Display**. It works like Create's train station board: station name filter with `*`, column sizes, "now", minutes (up to 99).
 - **`/airships`** lists every automated airship with its next stops and arrival times.
 - **`/airships at <station>`** shows the next arrivals at a station, **`/airships here`** those at the nearest one.
-- **`/airships watch [station]`** tells you in chat shortly before an airship arrives.
+- **`/airships watch [station]`** tells you in chat, with a chime, shortly before an airship arrives.
 - **Learns unpredictable stops:** for cargo or redstone stops it remembers how long the ship really stayed and shows "in about ...".
 - **Create Railways Navigator (optional):** airships show up in the navigator's route search, also combined with trains. Needs Navigator 0.10 or newer. To change between train and airship, give the airship station the same name as the train station, or put both into one Navigator station tag.
 

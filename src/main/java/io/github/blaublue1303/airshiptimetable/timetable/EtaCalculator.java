@@ -81,6 +81,12 @@ public final class EtaCalculator {
      */
     public static ShipRun run(List<Leg> legs, int currentIndex, long progressTicks, boolean atTarget,
                               long waitedTicks, boolean loop) {
+        return run(legs, currentIndex, progressTicks, atTarget, waitedTicks, loop, false);
+    }
+
+    /** @param learned also use stay lengths learned from earlier visits, so such a stop no longer ends the ride */
+    public static ShipRun run(List<Leg> legs, int currentIndex, long progressTicks, boolean atTarget,
+                              long waitedTicks, boolean loop, boolean learned) {
         int n = legs.size();
         if (n == 0 || currentIndex < 0 || currentIndex >= n) {
             return ShipRun.EMPTY;
@@ -102,11 +108,12 @@ public final class EtaCalculator {
         for (int step = 0; step < maxCalls; step++) {
             Leg stay = legs.get(index);
             int lap = (currentIndex + step) / n;
-            if (!stay.waitKnown()) {
+            long length = stayLength(stay, learned);
+            if (length < 0 || (!stay.waitKnown() && length < waited)) {
                 calls.add(new TimedCall(stay.stationId(), stay.stationName(), index, time, time, lap));
                 break;
             }
-            long departure = time + Math.max(0, stay.waitTicks() - waited);
+            long departure = time + Math.max(0, length - waited);
             calls.add(new TimedCall(stay.stationId(), stay.stationName(), index, time, departure, lap));
             waited = 0;
 
@@ -128,16 +135,20 @@ public final class EtaCalculator {
         long period = 0;
         if (loop) {
             for (Leg leg : legs) {
-                if (!leg.travelKnown() || !leg.waitKnown()) {
+                if (!leg.travelKnown() || stayLength(leg, learned) < 0) {
                     period = 0;
                     break;
                 }
-                period += leg.travelTicks() + leg.waitTicks();
+                period += leg.travelTicks() + stayLength(leg, learned);
             }
         }
         // Board only during the first round; the second round is there so a trip can run past the schedule's end.
         int boardable = Math.min(Math.max(0, calls.size() - 1), loop ? n : calls.size());
         return new ShipRun(calls, boardable, period);
+    }
+
+    private static long stayLength(Leg leg, boolean learned) {
+        return leg.waitKnown() ? leg.waitTicks() : learned ? leg.estimateTicks() : Leg.UNKNOWN;
     }
 
     private static String nextName(List<Leg> legs, int index, boolean loop) {

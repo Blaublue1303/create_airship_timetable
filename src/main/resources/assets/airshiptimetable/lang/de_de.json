@@ -16,5 +16,8 @@
   "airshiptimetable.watch.on": "Du bekommst Bescheid, wenn gleich ein Luftschiff an %s ankommt. Beenden mit /airships unwatch.",
   "airshiptimetable.watch.off": "Ankunfts-Meldungen sind aus.",
   "airshiptimetable.watch.none": "Du beobachtest keine Station.",
-  "airshiptimetable.watch.arriving": "%s an %s: %s"
+  "airshiptimetable.watch.arriving": "%s an %s: %s",
+  "airshiptimetable.watch.removed": "Keine Ankunfts-Meldungen mehr für %s.",
+  "airshiptimetable.watch.list": "Du beobachtest: %s",
+  "airshiptimetable.watch.full": "Du kannst höchstens %s Stationen beobachten."
 }

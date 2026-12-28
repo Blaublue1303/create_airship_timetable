@@ -1,5 +1,7 @@
 package io.github.blaublue1303.airshiptimetable;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -35,6 +37,11 @@ public final class AirshipTimetable {
     public static final ResourceLocation AIRSHIP_STATION =
             ResourceLocation.fromNamespaceAndPath("create_aeronautics_automated_logistics", "airship_station");
 
+    /** Station for Simurail trains, Automated Logistics 0.6.0 and newer. */
+    public static final ResourceLocation TRAIN_STATION =
+            ResourceLocation.fromNamespaceAndPath("create_aeronautics_automated_logistics", "train_station");
+    public static final List<ResourceLocation> STATIONS = List.of(AIRSHIP_STATION, TRAIN_STATION);
+
     private static final DeferredRegister<DisplaySource> DISPLAY_SOURCES =
             DeferredRegister.create(CreateRegistries.DISPLAY_SOURCE, MOD_ID);
     public static final DeferredHolder<DisplaySource, AirshipDeparturesDisplaySource> AIRSHIP_DEPARTURES =
@@ -53,13 +60,15 @@ public final class AirshipTimetable {
 
     private static void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            Block station = BuiltInRegistries.BLOCK.get(AIRSHIP_STATION);
-            if (station == Blocks.AIR) {
-                LOGGER.warn("Airship Timetable: block {} not found, the departure board source is not available", AIRSHIP_STATION);
-                return;
+            for (ResourceLocation id : STATIONS) {
+                Block station = BuiltInRegistries.BLOCK.get(id);
+                if (station != Blocks.AIR) {
+                    // Multi registry: Automated Logistics' own station summary stays available next to ours.
+                    DisplaySource.BY_BLOCK.add(station, AIRSHIP_DEPARTURES.get());
+                } else if (id.equals(AIRSHIP_STATION)) {
+                    LOGGER.warn("Airship Timetable: block {} not found, the departure board source is not available", id);
+                } // no train station: Automated Logistics before 0.6.0
             }
-            // Multi registry: Automated Logistics' own station summary stays available next to ours.
-            DisplaySource.BY_BLOCK.add(station, AIRSHIP_DEPARTURES.get());
         });
     }
 
