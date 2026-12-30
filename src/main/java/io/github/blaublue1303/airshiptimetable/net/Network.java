@@ -32,7 +32,7 @@ public final class Network {
 
     /** Client asks for the timetable. */
     public record RequestPayload() implements CustomPacketPayload {
-        public static final Type<RequestPayload> TYPE = type("request");
+        public static final Type<RequestPayload> TYPE = id("request");
         public static final StreamCodec<RegistryFriendlyByteBuf, RequestPayload> CODEC = StreamCodec.unit(new RequestPayload());
 
         @Override
@@ -43,7 +43,7 @@ public final class Network {
 
     /** Client clicked the bell of a station. */
     public record ToggleWatchPayload(String station) implements CustomPacketPayload {
-        public static final Type<ToggleWatchPayload> TYPE = type("toggle_watch");
+        public static final Type<ToggleWatchPayload> TYPE = id("toggle_watch");
         public static final StreamCodec<RegistryFriendlyByteBuf, ToggleWatchPayload> CODEC = StreamCodec.of(
                 (buf, payload) -> buf.writeUtf(payload.station), buf -> new ToggleWatchPayload(buf.readUtf()));
 
@@ -58,7 +58,7 @@ public final class Network {
      * @param unsupported Automated Logistics is not supported, the timetable is switched off
      */
     public record BoardPayload(boolean open, boolean unsupported, Menu.Data data) implements CustomPacketPayload {
-        public static final Type<BoardPayload> TYPE = type("board");
+        public static final Type<BoardPayload> TYPE = id("board");
         public static final StreamCodec<RegistryFriendlyByteBuf, BoardPayload> CODEC =
                 StreamCodec.of((buf, payload) -> payload.write(buf), BoardPayload::read);
 
@@ -114,7 +114,7 @@ public final class Network {
         }
     }
 
-    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> type(String name) {
+    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> id(String name) {
         return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AirshipTimetable.MOD_ID, name));
     }
 
