@@ -28,16 +28,14 @@ public final class Menu {
      * @param key      identifies the card across refreshes: ship id or station name (empty for child cards)
      * @param child    hangs below the card above it
      * @param title    ship or station name
-     * @param detail   next station of a collapsed ship card, else empty
      * @param arrival  time shown at the right end, null for a station nothing flies to
      * @param watched  station card: the player gets arrival messages for it
      * @param marked   the nearest station, or a paused ship
      */
-    public record Row(String key, boolean child, String title, String detail, Arrival arrival, boolean watched,
-                      boolean marked) {
+    public record Row(String key, boolean child, String title, Arrival arrival, boolean watched, boolean marked) {
     }
 
-    /** Ship cards sorted by name; an opened one is followed by its stops. */
+    /** Ship cards sorted by name, each followed by its next stop, or all of them when opened. */
     public static List<Row> shipRows(Data data, Set<String> open, String query) {
         List<Row> rows = new ArrayList<>();
         data.ships().stream()
@@ -47,14 +45,11 @@ public final class Menu {
                         .thenComparing(ShipTimetable::transponderId))
                 .forEach(ship -> {
                     String key = ship.transponderId().toString();
-                    boolean opened = open.contains(key);
-                    Arrival next = ship.arrivals().isEmpty() ? null : ship.arrivals().get(0);
-                    rows.add(new Row(key, false, ship.shipName(), opened || next == null ? "" : next.stationName(),
-                            opened ? null : next, false, ship.paused()));
-                    if (opened) {
-                        for (Arrival arrival : ship.arrivals()) {
-                            rows.add(new Row("", true, arrival.stationName(), "", arrival, false, false));
-                        }
+                    // Closed, only the next stop hangs below the ship; opened, all of them do.
+                    int stops = open.contains(key) ? ship.arrivals().size() : Math.min(1, ship.arrivals().size());
+                    rows.add(new Row(key, false, ship.shipName(), null, false, ship.paused()));
+                    for (Arrival arrival : ship.arrivals().subList(0, stops)) {
+                        rows.add(new Row("", true, arrival.stationName(), arrival, false, false));
                     }
                 });
         return rows;
@@ -69,11 +64,11 @@ public final class Menu {
             }
             List<BoardEntry> board = Board.build(data.ships(), null, StationFilter.of(station), Integer.MAX_VALUE);
             boolean opened = open.contains(station);
-            rows.add(new Row(station, false, station, "", opened || board.isEmpty() ? null : board.get(0).arrival(),
+            rows.add(new Row(station, false, station, opened || board.isEmpty() ? null : board.get(0).arrival(),
                     isWatched(data.watched(), station), station.equals(data.nearest())));
             if (opened) {
                 for (BoardEntry entry : board) {
-                    rows.add(new Row("", true, entry.shipName(), "", entry.arrival(), false, false));
+                    rows.add(new Row("", true, entry.shipName(), entry.arrival(), false, false));
                 }
             }
         }

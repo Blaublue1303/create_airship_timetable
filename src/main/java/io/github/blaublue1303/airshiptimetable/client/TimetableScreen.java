@@ -249,10 +249,21 @@ public class TimetableScreen extends AbstractSimiScreen {
         int textX = x + 14;
         if (!row.child()) {
             if (stationTab) {
-                // the bell fades while arrival messages are off
-                graphics.setColor(1F, 1F, 1F, row.watched() ? 1F : 0.3F);
                 graphics.renderItem(new ItemStack(Items.BELL), x + 12, y + 1);
-                graphics.setColor(1F, 1F, 1F, 1F);
+                if (row.watched()) {
+                    // ringing: a green dot at the bell
+                    graphics.pose().pushPose();
+                    graphics.pose().translate(0, 0, 200);
+                    graphics.fill(x + 24, y + 2, x + 29, y + 7, 0xFF000000 | CreateUi.TEXT_DARK);
+                    graphics.fill(x + 25, y + 3, x + 28, y + 6, 0xFF000000 | CreateUi.NOW);
+                    graphics.pose().popPose();
+                } else {
+                    // silent: paper over the bell
+                    graphics.pose().pushPose();
+                    graphics.pose().translate(0, 0, 200);
+                    graphics.fill(x + 12, y + 1, x + 28, y + 17, 0xB0F8F8EC);
+                    graphics.pose().popPose();
+                }
             } else {
                 graphics.renderItem(stationItem(), x + 12, y + 1);
             }
@@ -264,14 +275,12 @@ public class TimetableScreen extends AbstractSimiScreen {
             boolean now = row.arrival().predictable() && etaNow(row.arrival()) < 200;
             graphics.drawString(font, time, timeX, y + 5, now ? CreateUi.NOW : CreateUi.TEXT_DARK, false);
         }
-        int room = timeX - textX - 4;
-        String title = CreateUi.fit(font, row.title(), row.detail().isEmpty() ? room : room * 3 / 5);
-        graphics.drawString(font, title, textX, y + 5, row.marked() && !stationTab ? CreateUi.TEXT_MUTED : CreateUi.TEXT_CARD, false);
-        if (!row.detail().isEmpty()) {
-            int detailX = textX + font.width(title) + 4;
-            graphics.drawString(font, CreateUi.fit(font, "› " + row.detail(), timeX - detailX - 3), detailX, y + 5,
-                    CreateUi.TEXT_MUTED, false);
+        if (row.marked() && !stationTab) {
+            String paused = Component.translatable("airshiptimetable.command.paused").getString();
+            timeX = x + width - 6 - font.width(paused);
+            graphics.drawString(font, paused, timeX, y + 5, CreateUi.TEXT_MUTED, false);
         }
+        graphics.drawString(font, CreateUi.fit(font, row.title(), timeX - textX - 4), textX, y + 5, CreateUi.TEXT_CARD, false);
     }
 
     private long etaNow(Arrival arrival) {

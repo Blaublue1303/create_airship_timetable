@@ -24,17 +24,16 @@ class MenuTest {
     @Test
     void shipsAreSortedAndOpenIntoTheirStops() {
         List<Menu.Row> closed = Menu.shipRows(DATA, Set.of(), "");
-        assertEquals(List.of("alpha", "Beta"), closed.stream().map(Menu.Row::title).toList());
-        assertEquals("Berg", closed.get(0).detail());
+        assertEquals(List.of("alpha", "Berg", "Beta", "Hafen"), closed.stream().map(Menu.Row::title).toList());
         List<Menu.Row> open = Menu.shipRows(DATA, Set.of(ONE.toString()), "");
-        assertEquals(List.of("alpha", "Berg", "Hafen", "Beta"), open.stream().map(Menu.Row::title).toList());
+        assertEquals(List.of("alpha", "Berg", "Hafen", "Beta", "Hafen"), open.stream().map(Menu.Row::title).toList());
         assertNull(open.get(0).arrival());
     }
 
     @Test
     void searchFindsShipsAndTheirStations() {
-        assertEquals(1, Menu.shipRows(DATA, Set.of(), "bet").size());
-        assertEquals(1, Menu.shipRows(DATA, Set.of(), "berg").size());
+        assertEquals(2, Menu.shipRows(DATA, Set.of(), "bet").size());
+        assertEquals(2, Menu.shipRows(DATA, Set.of(), "berg").size());
         assertEquals(List.of("Berg"), Menu.stationRows(DATA, Set.of(), "er").stream().map(Menu.Row::title).toList());
     }
 

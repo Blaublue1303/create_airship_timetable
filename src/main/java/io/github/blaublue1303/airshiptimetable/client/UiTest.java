@@ -94,9 +94,9 @@ final class UiTest {
             }
             case 2 -> {
                 if (screen != null && ticks > 30) {
-                    check("ships listed", screen.rowsForTest().size() == 3);
+                    check("ships listed", screen.rowsForTest().size() == 6);
                     shot(mc, "menu-ships");
-                    check("ship opens", screen.clickForTest("Wolkenfrachter", false) && screen.rowsForTest().size() > 3);
+                    check("ship opens", screen.clickForTest("Wolkenfrachter", false) && screen.rowsForTest().size() > 6);
                     next();
                 }
             }
