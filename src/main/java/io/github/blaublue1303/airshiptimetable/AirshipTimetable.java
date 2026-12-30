@@ -10,6 +10,7 @@ import com.simibubi.create.api.registry.CreateRegistries;
 
 import io.github.blaublue1303.airshiptimetable.command.AirshipsCommand;
 import io.github.blaublue1303.airshiptimetable.display.AirshipDeparturesDisplaySource;
+import io.github.blaublue1303.airshiptimetable.net.Network;
 import io.github.blaublue1303.airshiptimetable.timetable.TimetableCache;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -52,6 +53,7 @@ public final class AirshipTimetable {
     public AirshipTimetable(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         DISPLAY_SOURCES.register(modBus);
+        modBus.addListener(Network::register);
         modBus.addListener(AirshipTimetable::commonSetup);
         NeoForge.EVENT_BUS.addListener(AirshipTimetable::onServerTick);
         NeoForge.EVENT_BUS.addListener(AirshipTimetable::onServerStopped);

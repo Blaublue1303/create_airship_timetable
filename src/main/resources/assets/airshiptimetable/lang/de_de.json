@@ -19,5 +19,22 @@
   "airshiptimetable.watch.arriving": "%s an %s: %s",
   "airshiptimetable.watch.removed": "Keine Ankunfts-Meldungen mehr für %s.",
   "airshiptimetable.watch.list": "Du beobachtest: %s",
-  "airshiptimetable.watch.full": "Du kannst höchstens %s Stationen beobachten."
+  "airshiptimetable.watch.full": "Du kannst höchstens %s Stationen beobachten.",
+  "airshiptimetable.menu.title": "Fahrplan",
+  "airshiptimetable.menu.search": "Suchen …",
+  "airshiptimetable.menu.ships": "Schiffe (%s)",
+  "airshiptimetable.menu.stations": "Stationen (%s)",
+  "airshiptimetable.menu.hint_ships": "Schiff anklicken: Halte",
+  "airshiptimetable.menu.hint_stations": "Glocke: Ankunft melden",
+  "airshiptimetable.menu.no_match": "Nichts gefunden.",
+  "airshiptimetable.menu.no_stations": "Noch keine Stationen.",
+  "airshiptimetable.menu.no_ships": "Kein Schiff fährt gerade.",
+  "airshiptimetable.menu.bell_on": "Ankunfts-Meldungen sind an",
+  "airshiptimetable.menu.bell_off": "Ankunfts-Meldungen sind aus",
+  "airshiptimetable.menu.bell_click": "Klicken zum Umschalten",
+  "airshiptimetable.menu.you_are_here": "Diese Station ist dir am nächsten",
+  "key.airshiptimetable.menu": "Fahrplan öffnen",
+  "key.categories.airshiptimetable": "Airship Timetable",
+  "airshiptimetable.command.open_menu": "[Fahrplan öffnen]",
+  "airshiptimetable.command.no_menu": "Dein Spiel kann das Menü nicht anzeigen: die Mod fehlt oder ist älter."
 }
