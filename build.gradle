@@ -67,6 +67,13 @@ neoForge {
             gameDirectory = project.file('run-selftest')
             systemProperty 'airshiptimetable.selftest', 'true'
         }
+        // CI: clicks through the timetable menu in a real client, see UiTest. Needs -Puitest.
+        uiTest {
+            client()
+            gameDirectory = project.file('run-uitest')
+            systemProperty 'airshiptimetable.uitest', 'true'
+            programArguments.addAll('--width', '1280', '--height', '720')
+        }
         configureEach {
             logLevel = org.slf4j.event.Level.INFO
         }
@@ -95,6 +102,12 @@ dependencies {
     // Own source set so the Navigator is only on the classpath of the code that uses it.
     crn10CompileOnly("maven.modrinth:create-railways-navigator:${crn_version}") { transitive = false }
     crn10CompileOnly("maven.modrinth:dragonlib:${dragonlib_version}") { transitive = false }
+
+    if (project.hasProperty('uitest')) {
+        runtimeOnly("maven.modrinth:create-aeronautics-automated-logistics:${aal_version}") { transitive = false }
+        runtimeOnly("maven.modrinth:create-aeronautics:${aeronautics_version}") { transitive = false }
+        runtimeOnly("maven.modrinth:sable:${sable_runtime_version}") { transitive = false }
+    }
 
     if (project.hasProperty('selftest_crn')) {
         // Everything the self test server needs: the Navigator to test and the mods that are required anyway.

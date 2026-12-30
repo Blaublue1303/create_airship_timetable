@@ -19,5 +19,22 @@
   "airshiptimetable.watch.arriving": "%s arrives at %s: %s",
   "airshiptimetable.watch.removed": "No more arrival messages for %s.",
   "airshiptimetable.watch.list": "You are watching: %s",
-  "airshiptimetable.watch.full": "You can watch at most %s stations."
+  "airshiptimetable.watch.full": "You can watch at most %s stations.",
+  "airshiptimetable.menu.title": "Timetable",
+  "airshiptimetable.menu.search": "Search …",
+  "airshiptimetable.menu.ships": "Ships (%s)",
+  "airshiptimetable.menu.stations": "Stations (%s)",
+  "airshiptimetable.menu.hint_ships": "Click a ship for stops",
+  "airshiptimetable.menu.hint_stations": "Bell: arrival messages",
+  "airshiptimetable.menu.no_match": "Nothing matches.",
+  "airshiptimetable.menu.no_stations": "No stations yet.",
+  "airshiptimetable.menu.no_ships": "No ship is running a schedule.",
+  "airshiptimetable.menu.bell_on": "Arrival messages are on",
+  "airshiptimetable.menu.bell_off": "Arrival messages are off",
+  "airshiptimetable.menu.bell_click": "Click to switch",
+  "airshiptimetable.menu.you_are_here": "You are closest to this station",
+  "key.airshiptimetable.menu": "Open timetable",
+  "key.categories.airshiptimetable": "Airship Timetable",
+  "airshiptimetable.command.open_menu": "[Open timetable]",
+  "airshiptimetable.command.no_menu": "Your game can't show the menu: the mod is missing or older."
 }

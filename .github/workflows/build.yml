@@ -74,3 +74,38 @@ jobs:
         with:
           name: selftest-log-${{ matrix.crn }}-${{ matrix.aal }}
           path: run-selftest/logs/
+
+  # Real client (software rendering): opens the timetable menu, clicks through it and takes screenshots.
+  menu-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 imagemagick
+      - name: Menu test
+        timeout-minutes: 25
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          mkdir -p run-uitest
+          printf 'onboardAccessibility:false\nlang:de_de\nguiScale:3\n' > run-uitest/options.txt
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runUiTest -Puitest
+      - name: Result
+        if: always()
+        run: |
+          cat run-uitest/airshiptimetable-uitest.txt || true
+          grep -q "RESULT PASS" run-uitest/airshiptimetable-uitest.txt
+      # in the log, for places that cannot download artifacts
+      - name: Screenshots as text
+        if: always()
+        run: |
+          for f in run-uitest/screenshots/*.png; do
+            echo "BEGIN-FILE $(basename "$f" .png).jpg"
+            convert "$f" -quality 80 jpg:- | base64
+            echo "END-FILE"
+          done

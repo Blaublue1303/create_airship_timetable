@@ -10,6 +10,7 @@ import com.mojang.brigadier.context.CommandContext;
 import io.github.blaublue1303.airshiptimetable.Announcer;
 import io.github.blaublue1303.airshiptimetable.TimetableData;
 import io.github.blaublue1303.airshiptimetable.aal.AalBridge;
+import io.github.blaublue1303.airshiptimetable.net.MenuService;
 import io.github.blaublue1303.airshiptimetable.timetable.Arrival;
 import io.github.blaublue1303.airshiptimetable.timetable.BoardEntry;
 import io.github.blaublue1303.airshiptimetable.timetable.EtaText;
@@ -40,6 +41,7 @@ public final class AirshipsCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("airships")
                 .executes(AirshipsCommand::listShips)
+                .then(Commands.literal("menu").executes(AirshipsCommand::openMenu))
                 .then(Commands.literal("here").executes(AirshipsCommand::showHere))
                 .then(Commands.literal("watch")
                         .executes(context -> watch(context, null))
@@ -93,7 +95,22 @@ public final class AirshipsCommand {
             }
             source.sendSuccess(() -> line, false);
         }
+        if (source.getPlayer() != null) {
+            source.sendSuccess(() -> Component.translatable("airshiptimetable.command.open_menu")
+                    .withStyle(style -> style.withColor(ChatFormatting.GOLD).withUnderlined(true)
+                            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/airships menu"))), false);
+        }
         return ships.size();
+    }
+
+    private static int openMenu(CommandContext<CommandSourceStack> context)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        if (!MenuService.send(source.getPlayerOrException(), true)) {
+            source.sendFailure(Component.translatable("airshiptimetable.command.no_menu"));
+            return 0;
+        }
+        return 1;
     }
 
     /** All upcoming stops of one ship (one full round at most), not just the first few. */

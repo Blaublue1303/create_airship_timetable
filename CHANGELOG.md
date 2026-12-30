@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0] - 2026-12-30
+
+- New timetable menu in the look of Create: key **K** (can be changed in the controls) or `/airships menu`.
+- Tab "Ships": every ship with its next station and a live countdown; click it to see all stops.
+- Tab "Stations": the nearest station first and already open; click the bell for arrival messages.
+- Search field, and a click on a stop jumps to that station (or from a station to the ship).
+- Needs the mod on client and server, as before.
+
 ## [0.6.0] - 2026-12-28
 
 - The "Airship Departures" board can now also be picked on the Simurail Station of Automated Logistics (0.6.0 or newer).
