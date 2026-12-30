@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.7.0] - 2026-12-30
+## [0.6.1] - 2026-12-30
 
 - New timetable menu in the look of Create: key **K** (can be changed in the controls) or `/airships menu`.
 - Tab "Ships": every ship with its next station and a live countdown; click it to see all stops.
